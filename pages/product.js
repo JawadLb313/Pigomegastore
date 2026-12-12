@@ -1,7 +1,7 @@
 // Product detail page — #/product/:id
-import { L, tr, esc, icon, waLink, fmtPrice, productTile, productCard, fulfillmentBadges, stockPill, paymentIcons, sectionHead, bindTilt } from '../ui.js';
+import { L, tr, esc, icon, waLink, fmtPrice, productTile, productCard, fulfillmentBadges, stockPill, paymentIcons, bindTilt } from '../ui.js';
 import { t } from '../i18n.js';
-import { products, getProduct, getCategory } from '../products.js';
+import { products, getProduct, getCategory, productsIn } from '../products.js';
 
 const S = {
   en: {
@@ -18,8 +18,8 @@ const S = {
     specs: 'Key specs',
     getIt: 'How you get it',
     priceNote: 'Prices in USD. Final price confirmed in store.',
-    relKicker: 'Keep browsing',
     relTitle: 'You may also like',
+    seeAll: 'See all',
     nfTitle: 'This product isn’t on our shelves',
     nfSub: 'It may have sold out or the link has changed. Browse the catalogue, or ask us on WhatsApp and we’ll check stock for you.',
     nfCta: 'Browse all products',
@@ -40,8 +40,8 @@ const S = {
     specs: 'المواصفات الرئيسية',
     getIt: 'طرق الاستلام',
     priceNote: 'الأسعار بالدولار الأميركي، ويُؤكَّد السعر النهائي في المتجر.',
-    relKicker: 'تابع التصفّح',
     relTitle: 'قد يعجبك أيضاً',
+    seeAll: 'عرض الكل',
     nfTitle: 'هذا المنتج غير موجود على رفوفنا',
     nfSub: 'ربما نفدت الكمية أو تغيّر الرابط. تصفّح الكتالوج أو راسلنا عبر واتساب لنتحقق من توفره لك.',
     nfCta: 'تصفّح جميع المنتجات',
@@ -51,8 +51,18 @@ const S = {
 };
 
 const MAX_QTY = 10;
-// Quantity + selected shot survive a language re-render of the same product.
-let mem = { id: null, qty: 1, shot: 0 };
+// Quantity, selected shot and the specs drawer survive a language re-render of the same product.
+let mem = { id: null, qty: 1, shot: 0, specs: false };
+
+/** Gallery source: real photos (thumbnails only when there is more than one real photo),
+ *  or the four placeholder angles for a product that has no photo yet. */
+function gallery(p) {
+  if (p.image) {
+    const imgs = Array.isArray(p.images) && p.images.length > 1 ? p.images : [p.image];
+    return { count: imgs.length, tile: (i, size) => productTile({ ...p, image: imgs[i] }, size) };
+  }
+  return { count: 4, tile: (i, size) => productTile(p, size, i) };
+}
 
 function related(p) {
   const others = products.filter((x) => x.id !== p.id);
@@ -89,15 +99,17 @@ export default {
   render(params) {
     const p = getProduct(params.id);
     if (!p) return notFound();
-    if (mem.id !== p.id) mem = { id: p.id, qty: 1, shot: 0 };
+    if (mem.id !== p.id) mem = { id: p.id, qty: 1, shot: 0, specs: false };
 
     const name = tr(p.name);
     const cat = getCategory(p.category);
     const save = p.compareAt && p.compareAt > p.price ? p.compareAt - p.price : 0;
-    const thumbs = [0, 1, 2, 3].map((v) => `
+    const g = gallery(p);
+    if (mem.shot >= g.count) mem.shot = 0;
+    const thumbs = g.count > 1 ? `<div class="pd-thumbs">${Array.from({ length: g.count }, (_, v) => `
       <button type="button" class="pd-thumb" data-shot="${v}" aria-pressed="${mem.shot === v}" aria-label="${esc(L(S, 'view')(v + 1))}">
-        ${productTile(p, 'thumb', v)}
-      </button>`).join('');
+        ${g.tile(v, 'thumb')}
+      </button>`).join('')}</div>` : '';
     const specs = (p.specs || []).map((r) => `<tr><th scope="row">${esc(tr(r.k))}</th><td>${esc(tr(r.v))}</td></tr>`).join('');
 
     return `
@@ -115,62 +127,57 @@ export default {
         <div class="pd-grid">
           <div class="pd-gallery" role="group" aria-label="${esc(L(S, 'gallery'))}">
             <div class="pd-stage">
-              <div class="pd-main tilt" data-main>${productTile(p, 'lg', mem.shot)}
-                <span class="cond cond--${p.condition}">${esc(t(p.condition === 'refurbished' ? 'common.refurbished' : 'common.new'))}</span>
-              </div>
+              <div class="pd-main tilt" data-main>${g.tile(mem.shot, 'lg')}</div>
               <span class="pd-glow" aria-hidden="true"></span>
             </div>
-            <div class="pd-thumbs">${thumbs}</div>
+            ${thumbs}
           </div>
 
           <div class="pd-info">
-            <div class="pd-info-inner">
-              ${cat ? `<a class="kicker pd-cat" href="#/category/${cat.slug}"><b></b>${esc(tr(cat.name))}</a>` : ''}
-              <h1 class="pd-name">${esc(name)}</h1>
-              <div class="pd-tags">
-                <span class="pd-edition pd-edition--${p.condition}">${icon(p.condition === 'refurbished' ? 'refurb' : 'shield')}<span>${esc(tr(p.edition))}</span></span>
-                ${stockPill(p.stock)}
-              </div>
-              <div class="pd-price">
-                <span class="price">${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}</span>
-                ${save ? `<span class="pd-save">${esc(L(S, 'save'))} <bdi dir="ltr">${fmtPrice(save)}</bdi></span>` : ''}
-              </div>
-              <p class="pd-desc">${esc(tr(p.description))}</p>
+            ${cat ? `<a class="kicker pd-cat" href="#/category/${cat.slug}"><b></b>${esc(tr(cat.name))}</a>` : ''}
+            <h1 class="pd-name">${esc(name)}</h1>
+            <div class="pd-tags">
+              <span class="pd-edition pd-edition--${p.condition}">${icon(p.condition === 'refurbished' ? 'refurb' : 'shield')}<span>${esc(tr(p.edition))}</span></span>
+              ${stockPill(p.stock)}
+            </div>
+            <div class="pd-price">
+              <span class="price">${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}</span>
+              ${save ? `<span class="pd-save">${esc(L(S, 'save'))} <bdi dir="ltr">${fmtPrice(save)}</bdi></span>` : ''}
+            </div>
+            <p class="pd-desc">${esc(tr(p.description))}</p>
 
-              <div class="pd-buy">
-                <div class="pd-qty" role="group" aria-label="${esc(L(S, 'qty'))}">
-                  <button type="button" data-step="-1" aria-label="${esc(L(S, 'dec'))}"${mem.qty <= 1 ? ' disabled' : ''}>${icon('minus')}</button>
-                  <output data-qty-out aria-live="polite">${mem.qty}</output>
-                  <button type="button" data-step="1" aria-label="${esc(L(S, 'inc'))}"${mem.qty >= MAX_QTY ? ' disabled' : ''}>${icon('plus')}</button>
-                </div>
-                <button type="button" class="btn btn-red pd-add" data-add="${esc(p.id)}" data-qty="${mem.qty}">${icon('cart')}<span>${esc(t('common.addToCart'))}</span></button>
+            <div class="pd-buy">
+              <div class="pd-qty" role="group" aria-label="${esc(L(S, 'qty'))}">
+                <button type="button" data-step="-1" aria-label="${esc(L(S, 'dec'))}"${mem.qty <= 1 ? ' disabled' : ''}>${icon('minus')}</button>
+                <output data-qty-out aria-live="polite">${mem.qty}</output>
+                <button type="button" data-step="1" aria-label="${esc(L(S, 'inc'))}"${mem.qty >= MAX_QTY ? ' disabled' : ''}>${icon('plus')}</button>
               </div>
-              <a class="btn btn-wa btn-block pd-wa" href="${waLink(L(S, 'waMsg')(name))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'askWa'))}</span></a>
+              <button type="button" class="btn btn-red pd-add" data-add="${esc(p.id)}" data-qty="${mem.qty}">${icon('cart')}<span>${esc(t('common.addToCart'))}</span></button>
+            </div>
+            <a class="btn btn-block pd-wa" href="${waLink(L(S, 'waMsg')(name))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'askWa'))}</span></a>
 
-              <div class="pd-panel glass">
-                <h2 class="pd-h">${esc(L(S, 'specs'))}</h2>
-                <table class="pd-specs"><tbody>${specs}</tbody></table>
-              </div>
+            <div class="pd-get" role="group" aria-label="${esc(L(S, 'getIt'))}">${fulfillmentBadges(p)}</div>
 
-              <div class="pd-panel glass">
-                <h2 class="pd-h">${esc(L(S, 'getIt'))}</h2>
-                ${fulfillmentBadges(p)}
-              </div>
+            ${specs ? `<details class="pd-specs" data-specs${mem.specs ? ' open' : ''}>
+              <summary><span>${esc(L(S, 'specs'))}</span>${icon('plus')}</summary>
+              <table><tbody>${specs}</tbody></table>
+            </details>` : ''}
 
-              <div class="pd-pay">
-                <span class="pd-h">${esc(t('pay.title'))}</span>
-                ${paymentIcons()}
-                <p class="pd-note">${esc(L(S, 'priceNote'))}</p>
-              </div>
+            <div class="pd-pay">
+              ${paymentIcons()}
+              <p class="pd-note">${esc(L(S, 'priceNote'))}</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt pd-related">
+    <section class="pd-related">
       <div class="container">
-        ${sectionHead({ kicker: L(S, 'relKicker'), title: esc(L(S, 'relTitle')) })}
+        <header class="pd-rel-head">
+          <h2>${esc(L(S, 'relTitle'))}</h2>
+          <a class="pd-rel-all" href="#/category/${cat && productsIn(cat.slug).length > 1 ? cat.slug : 'all'}"><span>${esc(L(S, 'seeAll'))}</span>${icon('arrow')}</a>
+        </header>
         <div class="pgrid pd-rel-grid">${related(p).map((x) => productCard(x)).join('')}</div>
       </div>
     </section>`;
@@ -204,14 +211,17 @@ export default {
         root.querySelectorAll('[data-shot]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.shot) === v)));
         const tile = main.querySelector('.ptile');
         const next = document.createElement('div');
-        next.innerHTML = productTile(p, 'lg', v);
+        next.innerHTML = gallery(p).tile(v, 'lg');
         const el = next.firstElementChild;
         el.classList.add('pd-swap');
         tile.replaceWith(el);
       }
     };
+    const specs = root.querySelector('[data-specs]');
+    const onToggle = () => { mem.specs = specs.open; };
+    if (specs) specs.addEventListener('toggle', onToggle);
     root.addEventListener('click', onClick);
     bindTilt(root);
-    return () => root.removeEventListener('click', onClick);
+    return () => { root.removeEventListener('click', onClick); if (specs) specs.removeEventListener('toggle', onToggle); };
   },
 };

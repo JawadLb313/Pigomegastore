@@ -99,15 +99,23 @@ export function logoSVG(variant = 'dark', cls = '') {
 }
 
 // ---------------------------------------------------------------- Product visuals
-/** Placeholder tile (or real <img> when product.image is set). size: 'card' | 'lg' | 'thumb' */
+// Card-level strings that the shared i18n dictionary doesn't carry.
+const CARD_S = {
+  en: { getIt: 'Ways to get it', save: 'Save' },
+  ar: { getIt: 'طرق الاستلام', save: 'وفّر' },
+};
+
+/** Product visual: a photo tile when product.image is set, otherwise the glowing icon placeholder.
+ *  size: 'card' | 'lg' | 'thumb'. variant 0–3 gives gallery shots a different crop / angle. */
 export function productTile(p, size = 'card', variant = 0) {
   const name = tr(p.name);
+  const v = ['', 'ptile--v1', 'ptile--v2', 'ptile--v3'][variant % 4];
   if (p.image) {
-    return `<div class="ptile ptile--${size} ptile--photo"><img src="${esc(p.image)}" alt="${esc(name)}" loading="lazy" decoding="async" /></div>`;
+    // 'lg' is the product page hero (above the fold): load it eagerly with high priority.
+    const load = size === 'lg' ? 'fetchpriority="high"' : 'loading="lazy"';
+    return `<div class="ptile ptile--${size} ptile--photo ${v}"><img src="${esc(p.image)}" alt="${esc(name)}" width="900" height="900" ${load} decoding="async" /></div>`;
   }
   const tint = p.tint || '#e3051b';
-  // variants give gallery thumbnails a different angle/zoom so they read as different shots
-  const v = ['', 'ptile--v1', 'ptile--v2', 'ptile--v3'][variant % 4];
   return `<div class="ptile ptile--${size} ${v}" style="--tint:${esc(tint)}" role="img" aria-label="${esc(name)}">
     <span class="ptile-grid" aria-hidden="true"></span>
     <span class="ptile-glow" aria-hidden="true"></span>
@@ -117,35 +125,52 @@ export function productTile(p, size = 'card', variant = 0) {
   </div>`;
 }
 
+/** Pickup / delivery / WhatsApp. compact = tiny icon-only chips (cards); otherwise icon + label inline. */
 export function fulfillmentBadges(p, compact = false) {
   const q = p ? (getLang() === 'ar' ? `مرحباً، هل المنتج ${tr(p.name)} متوفر؟` : `Hi, is ${tr(p.name)} available?`) : t('wa.default');
-  return `<ul class="fbadges${compact ? ' fbadges--compact' : ''}">
-    <li>${icon('store')}<span>${t('common.pickup')}</span></li>
-    <li>${icon('truck')}<span>${t('common.delivery')}</span></li>
-    <li><a href="${waLink(q)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${t('common.inquire')}</span></a></li>
+  const pickup = t('common.pickup'), delivery = t('common.delivery'), inquire = t('common.inquire');
+  if (compact) {
+    return `<ul class="fbadges fbadges--compact" aria-label="${esc(L(CARD_S, 'getIt'))}">
+    <li class="fb-pickup" title="${esc(pickup)}">${icon('store')}<span class="sr-only">${esc(pickup)}</span></li>
+    <li class="fb-delivery" title="${esc(delivery)}">${icon('truck')}<span class="sr-only">${esc(delivery)}</span></li>
+    <li class="fb-wa"><a href="${waLink(q)}" target="_blank" rel="noopener" title="${esc(inquire)}" aria-label="${esc(inquire)}">${icon('whatsapp')}</a></li>
+  </ul>`;
+  }
+  return `<ul class="fbadges">
+    <li class="fb-pickup">${icon('store')}<span>${esc(pickup)}</span></li>
+    <li class="fb-delivery">${icon('truck')}<span>${esc(delivery)}</span></li>
+    <li class="fb-wa"><a href="${waLink(q)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(inquire)}</span></a></li>
   </ul>`;
 }
 
 export function stockPill(s) {
-  return `<span class="stock stock--${esc(s)}"><i></i>${stockLabel(s)}</span>`;
+  return `<span class="stock stock--${esc(s)}"><i aria-hidden="true"></i>${stockLabel(s)}</span>`;
 }
 
-/** Standard product card used across category grids, spotlight and "you may also like". */
+/** Standard product card used across category grids, spotlight and "you may also like".
+ *  Photo-led: square photo (condition / sale tag + icon-only fulfilment chips over it), then name, stock, price and one add button. */
 export function productCard(p, opts = {}) {
   const name = tr(p.name);
   const href = `#/product/${encodeURIComponent(p.id)}`;
-  return `<article class="pcard tilt ${opts.dark ? 'pcard--dark' : ''}" data-reveal>
-    <a class="pcard-media" href="${href}" aria-label="${esc(name)}">${productTile(p, 'card')}
-      <span class="cond cond--${p.condition}">${conditionLabel(p.condition)}</span>
-    </a>
-    <div class="pcard-body">
-      <a class="pcard-name" href="${href}">${esc(name)}</a>
-      <div class="pcard-meta">
-        <span class="price">${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}</span>
-        ${stockPill(p.stock)}
-      </div>
-      <button class="btn btn-red btn-block btn-sm" data-add="${esc(p.id)}">${icon('cart')}<span>${t('common.addToCart')}</span></button>
+  const save = p.compareAt && p.compareAt > p.price ? p.compareAt - p.price : 0;
+  const tags = [
+    p.condition === 'refurbished' ? `<span class="cond cond--refurbished">${conditionLabel(p.condition)}</span>` : '',
+    save ? `<span class="pcard-save">${esc(L(CARD_S, 'save'))} <bdi dir="ltr">${fmtPrice(save)}</bdi></span>` : '',
+  ].join('');
+  const addLabel = t('common.addToCart');
+  return `<article class="pcard tilt${opts.dark ? ' pcard--dark' : ''}" data-reveal>
+    <div class="pcard-visual">
+      <a class="pcard-media" href="${href}" tabindex="-1" aria-hidden="true">${productTile(p, 'card')}</a>
+      ${tags ? `<div class="pcard-tags">${tags}</div>` : ''}
       ${opts.badges === false ? '' : fulfillmentBadges(p, true)}
+    </div>
+    <div class="pcard-body">
+      ${stockPill(p.stock)}
+      <a class="pcard-name" href="${href}">${esc(name)}</a>
+      <div class="pcard-buy">
+        <span class="price">${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}</span>
+        <button type="button" class="pcard-add" data-add="${esc(p.id)}" title="${esc(addLabel)}" aria-label="${esc(`${addLabel}: ${name}`)}">${icon('cart')}${icon('check')}</button>
+      </div>
     </div>
   </article>`;
 }

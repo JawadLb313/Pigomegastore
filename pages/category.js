@@ -27,13 +27,18 @@ const S = {
     nfTitle: 'We couldn’t find that category',
     nfSub: 'The link may be old or mistyped. Everything we stock is one click away.',
     nfCta: 'Browse all products',
-    perkOriginal: '100% original, warrantied',
-    photoAlt: {
-      'assets/gaming-wall.jpg': 'Wall of PS5 DualSense controllers, consoles and a racing wheel at Pigo Megastore',
-      'assets/pc-cases.jpg': 'PC cases and liquid coolers on LED-lit shelves at Pigo Megastore',
-      'assets/shelf-peripherals.jpg': 'Gaming keyboards and mice on lit shelves at Pigo Megastore',
+    // short tab labels (full category name stays in the page title and tooltip)
+    tabs: { all: 'All', phones: 'Phones', gaming: 'Gaming & VR', pc: 'PC Gaming', laptops: 'Laptops', accessories: 'Accessories', refurbished: 'Used & Refurbished' },
+    // one-line intros (the catalogue blurbs are the fallback)
+    blurbs: {
+      all: 'Original, warrantied and ready to take home in Sidon.',
+      phones: 'The latest iPhone and Galaxy flagships.',
+      gaming: 'Consoles, controllers, headsets and VR.',
+      pc: 'Cases, cooling and RGB gear for your build.',
+      laptops: 'Gaming and everyday laptops, set up for you.',
+      accessories: 'Original chargers, cases and cables.',
+      refurbished: 'Tested, graded and guaranteed. Flagships for less.',
     },
-    inStore: 'In store now',
   },
   ar: {
     kicker: 'المتجر · صيدا',
@@ -58,13 +63,16 @@ const S = {
     nfTitle: 'لم نعثر على هذا القسم',
     nfSub: 'قد يكون الرابط قديماً أو غير صحيح. كل منتجاتنا على بُعد نقرة واحدة.',
     nfCta: 'تصفّح جميع المنتجات',
-    perkOriginal: 'أصلي ١٠٠٪ ومكفول',
-    photoAlt: {
-      'assets/gaming-wall.jpg': 'جدار من أذرع تحكم DualSense وأجهزة ألعاب ومقود سباق في بيغو ميغاستور',
-      'assets/pc-cases.jpg': 'صناديق كمبيوتر ومبرّدات مائية على رفوف مضاءة في بيغو ميغاستور',
-      'assets/shelf-peripherals.jpg': 'لوحات مفاتيح وفأرات ألعاب على رفوف مضاءة في بيغو ميغاستور',
+    tabs: { all: 'الكل', phones: 'الهواتف', gaming: 'الألعاب و VR', pc: 'ألعاب الكمبيوتر', laptops: 'اللابتوبات', accessories: 'الإكسسوارات', refurbished: 'مستعمل ومجدد' },
+    blurbs: {
+      all: 'منتجات أصلية ومكفولة، جاهزة للاستلام في صيدا.',
+      phones: 'أحدث هواتف آيفون وغالاكسي الرائدة.',
+      gaming: 'أجهزة ألعاب، أذرع تحكم، سماعات ونظارات VR.',
+      pc: 'صناديق، تبريد وإكسسوارات RGB لتجميعتك.',
+      laptops: 'لابتوبات للألعاب والاستخدام اليومي، جاهزة لك.',
+      accessories: 'شواحن، أغطية وكابلات أصلية.',
+      refurbished: 'مفحوصة ومصنّفة ومضمونة. أجهزة رائدة بسعر أقل.',
     },
-    inStore: 'متوفر في المتجر الآن',
   },
 };
 
@@ -143,67 +151,45 @@ export default {
     if (!cat) return notFound();
     if (stateSlug !== slug) { state = { ...DEFAULTS }; stateSlug = slug; }
 
-    const total = productsIn(slug).length;
-    const visual = cat.photo
-      ? `<figure class="shop-photo tilt" data-reveal>
-          <img src="${esc(cat.photo)}" alt="${esc((L(S, 'photoAlt') || {})[cat.photo] || tr(cat.name))}" width="520" height="400" decoding="async" fetchpriority="high" />
-          <figcaption><i></i>${esc(L(S, 'inStore'))}</figcaption>
-        </figure>`
-      : `<div class="shop-emblem-wrap" data-reveal aria-hidden="true">
-          <span class="shop-ring shop-ring--1"></span><span class="shop-ring shop-ring--2"></span>
-          <span class="shop-emblem">${icon(cat.icon)}</span>
-        </div>`;
+    const blurb = (L(S, 'blurbs') || {})[slug] || tr(cat.blurb);
 
     const tabs = categories.map((c) => `
-      <a class="chip shop-tab" href="#/category/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ''}>
-        ${icon(c.icon)}<span>${esc(tr(c.name))}</span><small>${productsIn(c.slug).length}</small>
-      </a>`).join('');
+      <a class="chip shop-tab" href="#/category/${c.slug}" title="${esc(tr(c.name))}"${c.slug === slug ? ' aria-current="page"' : ''}>${icon(c.icon)}<span>${esc((L(S, 'tabs') || {})[c.slug] || tr(c.name))}</span></a>`).join('');
 
     const condChip = (v, label) => `<button type="button" class="chip chip--sm" data-cond="${v}" aria-pressed="${state.cond === v}">${esc(L(S, label))}</button>`;
     const sortOpt = (v, label) => `<option value="${v}"${state.sort === v ? ' selected' : ''}>${esc(L(S, label))}</option>`;
 
     return `
-    <section class="shop-hero${cat.photo ? ' shop-hero--photo' : ''}">
-      <div class="shop-hero-bg" aria-hidden="true"></div>
-      <div class="container shop-hero-grid">
-        <div class="shop-hero-copy" data-reveal>
-          <span class="kicker"><b></b>${esc(L(S, 'kicker'))}</span>
-          <h1>${esc(tr(cat.name))}</h1>
-          <p class="shop-blurb">${esc(tr(cat.blurb))}</p>
-          <div class="shop-meta">
-            <span class="shop-count-pill"><i></i>${esc(countLabel(total))}</span>
-            <ul class="shop-perks">
-              <li>${icon('shield')}<span>${esc(L(S, 'perkOriginal'))}</span></li>
-              <li>${icon('store')}<span>${esc(t('common.pickup'))}</span></li>
-              <li>${icon('truck')}<span>${esc(t('common.delivery'))}</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="shop-hero-visual">${visual}</div>
+    <section class="shop-head">
+      <div class="shop-head-media" aria-hidden="true">
+        <img src="assets/photos/cat-${esc(slug)}.jpg" alt="" width="1200" height="1200" decoding="async" fetchpriority="high" />
       </div>
-      <div class="led-line shop-led" aria-hidden="true"></div>
+      <div class="container shop-head-copy" data-reveal>
+        <span class="kicker"><b></b>${esc(L(S, 'kicker'))}</span>
+        <h1>${esc(tr(cat.name))}</h1>
+        <p class="shop-blurb">${esc(blurb)}</p>
+      </div>
     </section>
 
     <section class="shop-body">
       <div class="container">
         <nav class="shop-tabs" aria-label="${esc(L(S, 'cats'))}">${tabs}</nav>
 
-        <div class="shop-toolbar glass" role="region" aria-label="${esc(L(S, 'filters'))}">
-          <div class="shop-tool shop-tool--cond" role="group" aria-label="${esc(L(S, 'condition'))}">
-            <span class="shop-tool-label">${esc(L(S, 'condition'))}</span>
-            <div class="chips">${condChip('all', 'all')}${condChip('new', 'new')}${condChip('refurbished', 'refurb')}</div>
+        <div class="shop-toolbar" role="region" aria-label="${esc(L(S, 'filters'))}">
+          <div class="shop-filters">
+            <div class="shop-cond" role="group" aria-label="${esc(L(S, 'condition'))}">${condChip('all', 'all')}${condChip('new', 'new')}${condChip('refurbished', 'refurb')}</div>
+            <button type="button" class="chip chip--sm shop-switch" role="switch" aria-checked="${state.inStock}" data-instock>
+              <span class="shop-switch-track" aria-hidden="true"><span class="shop-switch-thumb"></span></span>
+              <span>${esc(L(S, 'inStock'))}</span>
+            </button>
           </div>
-          <button type="button" class="shop-switch" role="switch" aria-checked="${state.inStock}" data-instock>
-            <span class="shop-switch-track"><span class="shop-switch-thumb"></span></span>
-            <span>${esc(L(S, 'inStock'))}</span>
-          </button>
-          <label class="shop-tool shop-tool--sort">
-            <span class="shop-tool-label">${esc(L(S, 'sortBy'))}</span>
+          <p class="shop-count" aria-live="polite" data-count>${countHTML(slug)}</p>
+          <label class="shop-sort-wrap">
+            <span class="sr-only">${esc(L(S, 'sortBy'))}</span>
             <select class="select shop-sort" data-sort>
               ${sortOpt('featured', 'featured')}${sortOpt('priceAsc', 'priceAsc')}${sortOpt('priceDesc', 'priceDesc')}
             </select>
           </label>
-          <p class="shop-count" aria-live="polite" data-count>${countHTML(slug)}</p>
         </div>
 
         <div class="shop-results" data-results>${gridHTML(slug, cat)}</div>
@@ -218,12 +204,20 @@ export default {
     const results = root.querySelector('[data-results]');
     const count = root.querySelector('[data-count]');
 
-    // keep the active tab in view on mobile
+    // keep the active tab in view when the tab row scrolls (phones / narrow screens)
     const active = root.querySelector('.shop-tab[aria-current="page"]');
     if (active) {
       const tabs = active.parentElement;
       const a = active.getBoundingClientRect(), r = tabs.getBoundingClientRect();
-      tabs.scrollLeft += (a.left + a.width / 2) - (r.left + r.width / 2);
+      if (a.left < r.left || a.right > r.right) tabs.scrollLeft += (a.left + a.width / 2) - (r.left + r.width / 2);
+    }
+    // header photo: fade in once decoded; if it's missing, the gradient header still stands on its own
+    const head = root.querySelector('.shop-head');
+    const img = head && head.querySelector('img');
+    if (img) {
+      const ready = () => head.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth) ready();
+      else { img.addEventListener('load', ready, { once: true }); img.addEventListener('error', () => head.classList.add('no-photo'), { once: true }); }
     }
 
     const sync = () => {
