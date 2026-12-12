@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Import map must come before any module load or modulepreload, or older Chrome/Edge/Firefox ignore it. -->
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
+  <noscript><style>#intro { display: none !important; }</style></noscript>
   <title>Pigo Megastore | Mobiles &amp; Tech — Sidon</title>
   <meta name="description" content="Gaming, smartphones and tech in Sidon, Lebanon, plus expert repairs and money transfer. Open daily 8 AM – 1 AM." />
   <meta name="theme-color" content="#0a0b0e" />
@@ -18,7 +21,6 @@
   <link rel="stylesheet" href="css/shop.css" />
   <link rel="stylesheet" href="css/cart.css" />
   <link rel="modulepreload" href="app.js" />
-  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
   <script>
     // Set language/direction before first paint to avoid a flash of the wrong layout.
     try { if (localStorage.getItem('pigo-lang') === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } } catch (e) {}
@@ -63,7 +65,12 @@
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
       }
       el.addEventListener('click', out);
-      window.addEventListener('keydown', out, { once: true });
+      window.addEventListener('keydown', function (e) {
+        if (done) return;
+        // Space / PageDown etc. skip the intro without also scrolling past the hero.
+        if ([' ', 'Spacebar', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) > -1) e.preventDefault();
+        out();
+      });
     })();
   </script>
   <a class="sr-only" href="#app">Skip to content</a>

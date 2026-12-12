@@ -187,6 +187,7 @@ function setMega(open) {
 
 // ---------------------------------------------------------------- Router
 let cleanup = null;
+let routeSeq = 0; // guards against overlapping route() calls finishing out of order
 let currentKey = '';
 
 function parse(hash) {
@@ -232,6 +233,7 @@ async function route({ keepScroll = false } = {}) {
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.error(e); } }
   cleanup = null;
 
+  const seq = ++routeSeq;
   let mod;
   try {
     mod = page === 'notfound' ? null : (await PAGES[page]()).default;
@@ -239,6 +241,7 @@ async function route({ keepScroll = false } = {}) {
     console.error(e);
     mod = null;
   }
+  if (seq !== routeSeq) return; // a newer navigation started while this page module loaded
   const scrollY0 = scrollY;
   if (!mod) {
     main.innerHTML = `<section class="section notfound"><div class="container"><h1>${esc(t('common.notFound'))}</h1><a class="btn btn-red" href="#/">${esc(t('common.backHome'))}</a></div></section>`;

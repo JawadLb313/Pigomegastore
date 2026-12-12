@@ -141,18 +141,23 @@ function build(host, opts) {
   let bootAt = reduce ? -100 : null;
   const boot = () => { bootAt = clock.getElapsedTime(); };
   if (!reduce) { if (window.__pigoIntro) addEventListener('pigo:intro', boot, { once: true }); else boot(); }
+  let last = 0;
   const render = () => {
-    const t = clock.getElapsedTime() * calm;
+    // Time-based so 120/144 Hz PC monitors animate at the same speed as 60 Hz phones.
+    const now = clock.getElapsedTime();
+    const dt = Math.min(now - last, 0.1); last = now;
+    const t = now * calm;
     const b = bootAt === null ? 0 : Math.min(1, (t - bootAt) / 1.6);
     const eb = b === 0 ? 0.001 : 1 + 2.4 * (b - 1) ** 3 + 1.4 * (b - 1) ** 2;
     const spin = (1 - (1 - (1 - b) ** 3)) * Math.PI * 2.5;
     emblem.scale.setScalar(base * eb); trails.scale.setScalar(base * Math.max(0.001, 1 - (1 - b) ** 2));
-    cur.x += (target.x - cur.x) * 0.05;
-    cur.y += (target.y - cur.y) * 0.05;
+    const ease = 1 - Math.pow(0.95, dt * 60);
+    cur.x += (target.x - cur.x) * ease;
+    cur.y += (target.y - cur.y) * ease;
     emblem.rotation.y = Math.sin(t * 0.5) * 0.35 + cur.x * 0.45 + spin;
     emblem.rotation.x = Math.cos(t * 0.4) * 0.12 + cur.y * 0.3;
     emblem.position.y = Math.sin(t * 1.1) * 0.12;
-    trails.children.forEach((m) => { m.rotation.z += m.userData.speed * 0.016 * calm; });
+    trails.children.forEach((m) => { m.rotation.z += m.userData.speed * 0.96 * dt * calm; });
     trails.rotation.y = cur.x * 0.25;
     particles.rotation.y = t * 0.02 + cur.x * 0.08;
     halo.material.opacity = (0.75 + Math.sin(t * 2.2) * 0.2) * b + (b > 0 && b < 0.35 ? (0.35 - b) * 2.6 : 0);
