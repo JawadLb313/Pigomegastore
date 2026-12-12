@@ -1,6 +1,6 @@
 // Category / catalogue page — #/category/:slug
-import { L, tr, esc, t, icon, productCard, waLink, observeReveals, bindTilt } from '../ui.js';
-import { getLang } from '../i18n.js';
+import { L, tr, esc, icon, productCard, waLink, observeReveals, bindTilt } from '../ui.js';
+import { t, getLang } from '../i18n.js';
 import { categories, getCategory, productsIn } from '../products.js';
 
 const S = {
@@ -97,17 +97,17 @@ function filtered(slug) {
 function gridHTML(slug, cat) {
   const list = filtered(slug);
   if (!list.length) {
-    return `<div class="cat-empty glass" data-reveal>
-      <span class="cat-empty-ico">${icon('filter')}</span>
+    return `<div class="shop-empty glass" data-reveal>
+      <span class="shop-empty-ico">${icon('filter')}</span>
       <h2>${esc(L(S, 'emptyTitle'))}</h2>
       <p>${esc(L(S, 'emptySub'))}</p>
-      <div class="cat-empty-actions">
+      <div class="shop-empty-actions">
         <button type="button" class="btn btn-red" data-reset>${esc(L(S, 'reset'))}</button>
         <a class="btn btn-wa" href="${waLink(L(S, 'waLooking')(tr(cat.name)))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'askWa'))}</span></a>
       </div>
     </div>`;
   }
-  return `<div class="pgrid cat-grid">${list.map((p) => productCard(p)).join('')}</div>`;
+  return `<div class="pgrid shop-grid">${list.map((p) => productCard(p)).join('')}</div>`;
 }
 
 function countHTML(slug) {
@@ -119,10 +119,10 @@ function countHTML(slug) {
 }
 
 function notFound() {
-  return `<section class="section cat-nf">
+  return `<section class="section shop-nf">
     <div class="container">
-      <div class="cat-nf-card glass" data-reveal>
-        <span class="cat-emblem cat-emblem--sm" aria-hidden="true">${icon('grid')}</span>
+      <div class="shop-nf-card glass" data-reveal>
+        <span class="shop-emblem shop-emblem--sm" aria-hidden="true">${icon('grid')}</span>
         <h1>${esc(L(S, 'nfTitle'))}</h1>
         <p>${esc(L(S, 'nfSub'))}</p>
         <a class="btn btn-red" href="#/category/all">${esc(L(S, 'nfCta'))}${icon('arrow')}</a>
@@ -145,17 +145,17 @@ export default {
 
     const total = productsIn(slug).length;
     const visual = cat.photo
-      ? `<figure class="cat-photo tilt" data-reveal>
+      ? `<figure class="shop-photo tilt" data-reveal>
           <img src="${esc(cat.photo)}" alt="${esc((L(S, 'photoAlt') || {})[cat.photo] || tr(cat.name))}" width="520" height="400" decoding="async" fetchpriority="high" />
           <figcaption><i></i>${esc(L(S, 'inStore'))}</figcaption>
         </figure>`
-      : `<div class="cat-emblem-wrap" data-reveal aria-hidden="true">
-          <span class="cat-ring cat-ring--1"></span><span class="cat-ring cat-ring--2"></span>
-          <span class="cat-emblem">${icon(cat.icon)}</span>
+      : `<div class="shop-emblem-wrap" data-reveal aria-hidden="true">
+          <span class="shop-ring shop-ring--1"></span><span class="shop-ring shop-ring--2"></span>
+          <span class="shop-emblem">${icon(cat.icon)}</span>
         </div>`;
 
     const tabs = categories.map((c) => `
-      <a class="chip cat-tab" href="#/category/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ''}>
+      <a class="chip shop-tab" href="#/category/${c.slug}"${c.slug === slug ? ' aria-current="page"' : ''}>
         ${icon(c.icon)}<span>${esc(tr(c.name))}</span><small>${productsIn(c.slug).length}</small>
       </a>`).join('');
 
@@ -163,50 +163,50 @@ export default {
     const sortOpt = (v, label) => `<option value="${v}"${state.sort === v ? ' selected' : ''}>${esc(L(S, label))}</option>`;
 
     return `
-    <section class="cat-hero${cat.photo ? ' cat-hero--photo' : ''}">
-      <div class="cat-hero-bg" aria-hidden="true"></div>
-      <div class="container cat-hero-grid">
-        <div class="cat-hero-copy" data-reveal>
+    <section class="shop-hero${cat.photo ? ' shop-hero--photo' : ''}">
+      <div class="shop-hero-bg" aria-hidden="true"></div>
+      <div class="container shop-hero-grid">
+        <div class="shop-hero-copy" data-reveal>
           <span class="kicker"><b></b>${esc(L(S, 'kicker'))}</span>
           <h1>${esc(tr(cat.name))}</h1>
-          <p class="cat-blurb">${esc(tr(cat.blurb))}</p>
-          <div class="cat-meta">
-            <span class="cat-count-pill"><i></i>${esc(countLabel(total))}</span>
-            <ul class="cat-perks">
+          <p class="shop-blurb">${esc(tr(cat.blurb))}</p>
+          <div class="shop-meta">
+            <span class="shop-count-pill"><i></i>${esc(countLabel(total))}</span>
+            <ul class="shop-perks">
               <li>${icon('shield')}<span>${esc(L(S, 'perkOriginal'))}</span></li>
               <li>${icon('store')}<span>${esc(t('common.pickup'))}</span></li>
               <li>${icon('truck')}<span>${esc(t('common.delivery'))}</span></li>
             </ul>
           </div>
         </div>
-        <div class="cat-hero-visual">${visual}</div>
+        <div class="shop-hero-visual">${visual}</div>
       </div>
-      <div class="led-line cat-led" aria-hidden="true"></div>
+      <div class="led-line shop-led" aria-hidden="true"></div>
     </section>
 
-    <section class="cat-body">
+    <section class="shop-body">
       <div class="container">
-        <nav class="cat-tabs" aria-label="${esc(L(S, 'cats'))}">${tabs}</nav>
+        <nav class="shop-tabs" aria-label="${esc(L(S, 'cats'))}">${tabs}</nav>
 
-        <div class="cat-toolbar glass" role="region" aria-label="${esc(L(S, 'filters'))}">
-          <div class="cat-tool cat-tool--cond" role="group" aria-label="${esc(L(S, 'condition'))}">
-            <span class="cat-tool-label">${esc(L(S, 'condition'))}</span>
+        <div class="shop-toolbar glass" role="region" aria-label="${esc(L(S, 'filters'))}">
+          <div class="shop-tool shop-tool--cond" role="group" aria-label="${esc(L(S, 'condition'))}">
+            <span class="shop-tool-label">${esc(L(S, 'condition'))}</span>
             <div class="chips">${condChip('all', 'all')}${condChip('new', 'new')}${condChip('refurbished', 'refurb')}</div>
           </div>
-          <button type="button" class="cat-switch" role="switch" aria-checked="${state.inStock}" data-instock>
-            <span class="cat-switch-track"><span class="cat-switch-thumb"></span></span>
+          <button type="button" class="shop-switch" role="switch" aria-checked="${state.inStock}" data-instock>
+            <span class="shop-switch-track"><span class="shop-switch-thumb"></span></span>
             <span>${esc(L(S, 'inStock'))}</span>
           </button>
-          <label class="cat-tool cat-tool--sort">
-            <span class="cat-tool-label">${esc(L(S, 'sortBy'))}</span>
-            <select class="select cat-sort" data-sort>
+          <label class="shop-tool shop-tool--sort">
+            <span class="shop-tool-label">${esc(L(S, 'sortBy'))}</span>
+            <select class="select shop-sort" data-sort>
               ${sortOpt('featured', 'featured')}${sortOpt('priceAsc', 'priceAsc')}${sortOpt('priceDesc', 'priceDesc')}
             </select>
           </label>
-          <p class="cat-count" aria-live="polite" data-count>${countHTML(slug)}</p>
+          <p class="shop-count" aria-live="polite" data-count>${countHTML(slug)}</p>
         </div>
 
-        <div class="cat-results" data-results>${gridHTML(slug, cat)}</div>
+        <div class="shop-results" data-results>${gridHTML(slug, cat)}</div>
       </div>
     </section>`;
   },
@@ -219,7 +219,7 @@ export default {
     const count = root.querySelector('[data-count]');
 
     // keep the active tab in view on mobile
-    const active = root.querySelector('.cat-tab[aria-current="page"]');
+    const active = root.querySelector('.shop-tab[aria-current="page"]');
     if (active) {
       const tabs = active.parentElement;
       const a = active.getBoundingClientRect(), r = tabs.getBoundingClientRect();

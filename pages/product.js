@@ -1,6 +1,6 @@
 // Product detail page — #/product/:id
-import { L, tr, esc, t, icon, waLink, fmtPrice, productTile, productCard, fulfillmentBadges, stockPill, paymentIcons, sectionHead, bindTilt } from '../ui.js';
-import { getLang } from '../i18n.js';
+import { L, tr, esc, icon, waLink, fmtPrice, productTile, productCard, fulfillmentBadges, stockPill, paymentIcons, sectionHead, bindTilt } from '../ui.js';
+import { t } from '../i18n.js';
 import { products, getProduct, getCategory } from '../products.js';
 
 const S = {
@@ -9,7 +9,7 @@ const S = {
     crumbs: 'Breadcrumb',
     gallery: 'Product images',
     view: (n) => `View image ${n}`,
-    save: (v) => `Save ${v}`,
+    save: 'Save',
     qty: 'Quantity',
     dec: 'Decrease quantity',
     inc: 'Increase quantity',
@@ -31,7 +31,7 @@ const S = {
     crumbs: 'مسار التنقل',
     gallery: 'صور المنتج',
     view: (n) => `عرض الصورة ${n}`,
-    save: (v) => `وفّر ${v}`,
+    save: 'وفّر',
     qty: 'الكمية',
     dec: 'إنقاص الكمية',
     inc: 'زيادة الكمية',
@@ -56,20 +56,22 @@ let mem = { id: null, qty: 1, shot: 0 };
 
 function related(p) {
   const others = products.filter((x) => x.id !== p.id);
-  const same = others.filter((x) => x.category === p.category);
+  // same category first (different product types before near-duplicates), then featured others
+  const same = others.filter((x) => x.category === p.category)
+    .sort((a, b) => (a.icon === p.icon) - (b.icon === p.icon) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   const feat = others.filter((x) => x.category !== p.category && x.featured);
   const rest = others.filter((x) => x.category !== p.category && !x.featured);
   return [...same, ...feat, ...rest].slice(0, 4);
 }
 
 function notFound() {
-  return `<section class="section cat-nf">
+  return `<section class="section shop-nf">
     <div class="container">
-      <div class="cat-nf-card glass" data-reveal>
-        <span class="cat-emblem cat-emblem--sm" aria-hidden="true">${icon('cart')}</span>
+      <div class="shop-nf-card glass" data-reveal>
+        <span class="shop-emblem shop-emblem--sm" aria-hidden="true">${icon('cart')}</span>
         <h1>${esc(L(S, 'nfTitle'))}</h1>
         <p>${esc(L(S, 'nfSub'))}</p>
-        <div class="cat-empty-actions">
+        <div class="shop-empty-actions">
           <a class="btn btn-red" href="#/category/all">${esc(L(S, 'nfCta'))}${icon('arrow')}</a>
           <a class="btn btn-wa" href="${waLink(L(S, 'nfWa'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'askUs'))}</span></a>
         </div>
@@ -131,7 +133,7 @@ export default {
               </div>
               <div class="pd-price">
                 <span class="price">${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}</span>
-                ${save ? `<span class="pd-save">${esc(L(S, 'save')(fmtPrice(save)))}</span>` : ''}
+                ${save ? `<span class="pd-save">${esc(L(S, 'save'))} <bdi dir="ltr">${fmtPrice(save)}</bdi></span>` : ''}
               </div>
               <p class="pd-desc">${esc(tr(p.description))}</p>
 
