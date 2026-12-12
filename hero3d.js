@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
 
+// Returns { destroy() } — call it when the hero leaves the page (route change).
 export function mountHero3D(host) {
-  if (!host) return null;
+  if (!host) return { destroy() {} };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { host.classList.add('no-webgl'); return null; }
+  } catch (e) { host.classList.add('no-webgl'); return { destroy() {} }; }
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -110,11 +111,11 @@ export function mountHero3D(host) {
     const s = w < 640 ? 0.78 : 1;
     emblem.scale.setScalar(s); trails.scale.setScalar(s);
   };
-  new ResizeObserver(resize).observe(host);
+  const ro = new ResizeObserver(resize); ro.observe(host);
   resize();
 
   let visible = true;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(host);
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }); io.observe(host);
 
   const clock = new THREE.Clock();
   const render = () => {
@@ -130,7 +131,15 @@ export function mountHero3D(host) {
     halo.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2;
     renderer.render(scene, camera);
   };
-  if (reduce) { render(); return renderer; }
+  const destroy = () => {
+    renderer.setAnimationLoop(null);
+    removeEventListener('pointermove', onMove);
+    ro.disconnect(); io.disconnect();
+    scene.traverse((o) => { o.geometry?.dispose?.(); if (o.material) [].concat(o.material).forEach((m) => { m.map?.dispose?.(); m.dispose?.(); }); });
+    pmrem.dispose(); renderer.dispose();
+    renderer.domElement.remove();
+  };
+  if (reduce) { render(); return { destroy }; }
   renderer.setAnimationLoop(() => { if (visible && !document.hidden) render(); });
-  return renderer;
+  return { destroy };
 }
