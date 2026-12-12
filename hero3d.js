@@ -19,11 +19,19 @@ function build(host, opts) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const calm = reduce ? 0.4 : 1;
   // three.js needs WebGL 2; check quietly first so PCs without it go straight to the CSS emblem.
-  const probe = document.createElement('canvas').getContext('webgl2');
-  if (!probe) throw new Error('WebGL 2 unavailable');
+  // failIfMajorPerformanceCaveat: software-only WebGL (no GPU driver, remote desktop, VMs) would crawl at
+  // ~10-17 fps and drag the photo orbit with it; the CSS emblem is smoother there.
+  const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!probe) throw new Error('WebGL 2 unavailable or software-only');
   probe.getExtension('WEBGL_lose_context')?.loseContext();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   let failed = false;
+  // A driver that cannot compile the emblem's shaders would leave an invisible emblem: swap to CSS instead.
+  renderer.debug.onShaderError = () => {
+    if (failed) return; failed = true;
+    renderer.setAnimationLoop(null);
+    setTimeout(() => opts.onFail?.(), 0);
+  };
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     if (failed) return; failed = true;
