@@ -1,6 +1,6 @@
-// Home page: hero carousel + 3D emblem, services strip, money transfer hub, categories bento,
-// PS5/VR spotlight, repair quote flow, visit us.
-import { L, tr, esc, waLink, icon, productCard, sectionHead, WA_DISPLAY, MAPS_URL } from '../ui.js';
+// Home page: hero carousel + 3D emblem, "Hot right now" showcase (with the DualSense colour picker),
+// cinematic PC banner, photo categories, then the services: money transfer, repairs and visit us.
+import { L, tr, esc, waLink, icon, productTile, fmtPrice, MAPS_URL } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 import { products, categories, productsIn } from '../products.js';
 import { mountEmblemCSS } from '../emblem-css.js';
@@ -8,209 +8,171 @@ import { mountEmblemCSS } from '../emblem-css.js';
 const S = {
   en: {
     // hero
-    s1Eyebrow: 'Sidon · Tech · Gaming · Money Transfer',
-    s1Title: 'Your All-in-One Hub for <em>Money Transfers, Mobiles, Gaming &amp; Tech</em> in Sidon.',
-    s1Sub: 'Send or receive funds in minutes, shop original gaming gear and smartphones, or get expert device repairs under one roof.',
-    s1Cta1: 'Send / Receive Money',
-    s1Cta2: 'Shop Tech & Gaming',
-    s1Cta3: 'WhatsApp Us:',
-    s2Eyebrow: 'New drop · 100% Original',
-    s2Title: 'Original PS5 <em>DualSense</em> Controllers &amp; VR, on the wall now.',
-    s2Sub: 'Every colourway sealed and 100% original, plus PlayStation VR2 and pro gaming headsets. Feel it in-store, take it home the same day.',
-    s2Cta1: 'Shop Gaming & VR',
-    s2Cta2: 'Check stock on WhatsApp',
+    s1Eyebrow: 'Sidon · Gaming · Mobiles · Tech',
+    s1Title: '<em>Gaming, Mobiles &amp; Tech</em> in Sidon.',
+    s1Sub: '100% original gear, ready to take home today.',
+    s1Cta1: 'Shop now',
+    s1Cta2: 'Gaming',
+    s2Eyebrow: 'New drop · 100% original',
+    s2Title: 'PS5 <em>DualSense</em> in every colour.',
+    s2Sub: 'Sealed controllers and PS VR2, on the wall now.',
+    s2Cta1: 'Shop gaming',
+    s2Cta2: 'Check stock',
     s2Wa: 'Hi Pigo, which DualSense colours and VR gear do you have in stock?',
-    s3Eyebrow: 'Repair Center · Phones · Consoles · Laptops',
-    s3Title: 'Cracked screen? Weak battery? <em>Expert repairs</em>, done right.',
-    s3Sub: 'iPhone, Samsung, PlayStation and laptops, diagnosed by our technicians and fixed with quality parts. Get an instant quote on WhatsApp.',
-    s3Cta1: 'Get a Repair Quote',
+    s3Eyebrow: 'Phones · iPhone · Galaxy',
+    s3Title: 'The latest <em>iPhone &amp; Galaxy</em>, in stock.',
+    s3Sub: 'New flagships and certified refurbished phones.',
+    s3Cta1: 'Shop phones',
     s3Cta2: 'Ask on WhatsApp',
-    s3Wa: 'Hi Pigo, I need a device repair. Can you help?',
-    dots: ['All-in-one hub', 'DualSense drop', 'Repair center'],
+    s3Wa: 'Hi Pigo, which iPhone and Galaxy models do you have in stock?',
+    dots: ['Gaming & tech', 'DualSense drop', 'Latest phones'],
     slidesLabel: 'Featured highlights',
     slideOf: 'Slide {n} of 3',
-    meta1: 'Google Maps', meta2: 'Open daily', meta3: 'Original products',
+    meta1: 'Google Maps', meta2: 'Open daily', meta3: 'Original',
     altStore: 'Pigo Megastore storefront at night in Sidon',
     altWall: 'Wall of PS5 DualSense controllers, consoles and racing wheels',
     altShelf: 'Gaming keyboards and mice on lit shelves',
     altCases: 'RGB gaming PC cases on display',
     tagStore: 'Sidon storefront', tagWall: 'Gaming wall',
-    // services
-    servicesLabel: 'Our services',
-    svc: ['Mobiles', 'Repair', 'Laptops', 'Gaming', 'Crypto', 'Money Transfer'],
-    // transfer
-    txKicker: 'Money Transfer',
-    txTitle: 'Money Transfer &amp; <em>Remittance Hub</em>',
-    txSub: 'Send and receive money at our Sidon counter, open daily until 1 AM. Walk in with your ID and walk out with your cash in minutes.',
-    wuName: 'Western Union', wuDesc: 'Fast international & local cash transfers', wuTag: 'International · Local',
-    mgName: 'MoneyGram', mgDesc: 'Reliable global send & receive services', mgTag: 'Send · Receive',
-    whName: 'Whish Money', whDesc: 'Instant local transfers, bill payments & digital top-ups', whTag: 'Bills · Top-ups',
-    alsoTitle: 'Also available',
-    also: ['Currency Exchange $ € £', 'Vodafone Cash', 'Zain Cash'],
-    alsoNote: 'No appointment needed. Ask at the counter or message us first to check rates.',
-    bringTitle: 'What to Bring',
-    bring: ['Valid Government ID / Passport', 'Tracking Number (MTCN / Reference Code)', 'Sender / Recipient Full Name & Country'],
-    txCta: 'Ask about a transfer',
-    txWa: 'Hi Pigo, I would like to ask about a money transfer.',
+    // hot right now
+    hotTitle: 'Hot right now',
+    shopAll: 'Shop all',
+    shopAllLong: 'Shop all products',
+    dsKicker: 'Spotlight · PS5',
+    dsName: 'DualSense Wireless Controller',
+    colour: 'Colour',
+    // banner
+    bnTitle: 'Build your <em>dream setup.</em>',
+    bnCta: 'Shop PC gaming',
     // categories
-    catKicker: 'Shop by category',
-    catTitle: 'Gear up, <em>your way</em>',
-    catSub: 'Original phones, gaming and PC gear, laptops and certified refurbished devices, all on our shelves in Sidon.',
-    shop: 'Shop',
-    shopAll: 'Shop all products',
-    shopAllSub: 'Browse the full catalogue',
+    catTitle: 'Shop by category',
+    catShort: { gaming: 'Gaming & VR', phones: 'Phones', pc: 'PC Gaming', laptops: 'Laptops', accessories: 'Accessories', refurbished: 'Refurbished', all: 'Shop all' },
     items: '{n} items',
     item: '1 item',
-    // spotlight
-    spKicker: 'Spotlight · PS5 & VR',
-    spTitle: 'Original PS5 <em>DualSense</em> Controllers',
-    spSub: 'Straight from our gaming wall: sealed, 100% original controllers in every colour, plus VR gear to go all in.',
-    spPoints: ['Sealed & 100% original', 'Try the feel in-store', 'Pickup today or Sidon delivery'],
-    spCta: 'Shop all gaming',
-    spCaption: 'The gaming wall at Pigo Megastore',
+    // transfer
+    txTitle: 'Send money',
+    txSub: 'Whish, Western Union &amp; more, at our Sidon counter until 1 AM.',
+    txPartners: 'Partners',
+    fx: '$ € £ Exchange',
+    txCta: 'Send money',
+    txWa: 'Hi Pigo, I would like to send money.',
+    altTx: 'Paying with a phone at the counter',
     // repairs
-    rpKicker: 'Repair Center',
-    rpTitle: 'Repair Center &amp; <em>E-Recycling</em>',
-    rpSub: 'Screens, batteries, charging ports and software issues on phones, consoles and laptops. Pick your device and the issue, and we will reply with a quote on WhatsApp.',
-    rpPoints: ['Clear quote before any work starts', 'Quality replacement parts', 'Your data stays private'],
-    step1: 'Select Your Device', step2: 'Describe the Issue', step3: 'Get an Instant Quote on WhatsApp',
+    rpTitle: 'Repairs, <em>done right.</em>',
+    rpSub: 'Phones, consoles and laptops, fixed with quality parts.',
+    altRepair: 'Technician repairing a smartphone',
+    devLabel: 'Device', issLabel: 'Issue',
     devices: { iphone: 'iPhone', samsung: 'Samsung', playstation: 'PlayStation', laptop: 'Laptop' },
-    issues: { screen: 'Screen', battery: 'Battery', port: 'Charging Port', software: 'Software' },
-    yourReq: 'Your request',
-    pick: 'Choose a device and an issue',
-    rpBtn: 'Get My Quote on WhatsApp',
+    issues: { screen: 'Screen', battery: 'Battery', port: 'Charging port', software: 'Software' },
+    pick: 'Pick a device and an issue',
+    rpBtn: 'Get a quote on WhatsApp',
     rpMsg: 'Hi Pigo, I need a repair quote: {d} – {i}',
-    stepLabel: 'Step',
-    ecoTitle: 'E-Recycling drop-off',
-    ecoText: 'Bring your old batteries and electronics for safe recycling.',
-    ecoCta: 'Find the store',
     // visit
-    vKicker: 'Visit us',
-    vTitle: 'Location, Payments &amp; <em>Reviews</em>',
-    vSub: 'Find us on Rafic Hariri Street in Sidon, open every day from 8 AM until 1 AM.',
-    rating: 'Rating on Google Maps',
-    ratingLink: 'Read reviews on Google Maps',
-    payTitle: 'Payments',
-    pays: ['Credit & Debit Cards', 'NFC Mobile Pay (Apple Pay / Google Pay)', 'Cash & Checks'],
-    amenTitle: 'Amenities',
-    amens: ['Free Parking (On-site, Garage & Street)', 'Wheelchair Accessible Entrance & Seating', 'Free Wi-Fi'],
-    addrLabel: 'Address', hoursLabel: 'Hours', waLabel: 'WhatsApp',
-    directions: 'Get Directions',
-    vWa: 'WhatsApp Us',
+    vTitle: 'Visit the store',
+    parking: 'Free parking',
+    rating: '5.0 on Google Maps',
+    directions: 'Get directions',
+    vWa: 'WhatsApp us',
     vWaMsg: 'Hi Pigo, I am planning to visit the store. Is it open now?',
   },
   ar: {
-    s1Eyebrow: 'صيدا · تكنولوجيا · ألعاب · تحويل أموال',
-    s1Title: 'وجهتك المتكاملة <em>لتحويل الأموال، الهواتف الذكية، الألعاب والتكنولوجيا</em> في صيدا.',
-    s1Sub: 'أرسل واستلم حوالاتك خلال دقائق، تسوّق أحدث أجهزة الألعاب والهواتف الأصلية، أو أصلح جهازك باحترافية في مكان واحد.',
-    s1Cta1: 'أرسل / استلم حوالة',
-    s1Cta2: 'تسوّق التكنولوجيا والألعاب',
-    s1Cta3: 'تواصل معنا عبر واتساب:',
+    s1Eyebrow: 'صيدا · ألعاب · هواتف · تكنولوجيا',
+    s1Title: '<em>الألعاب، الهواتف والتكنولوجيا</em> في صيدا.',
+    s1Sub: 'منتجات أصلية ١٠٠٪، جاهزة للاستلام اليوم.',
+    s1Cta1: 'تسوّق الآن',
+    s1Cta2: 'الألعاب',
     s2Eyebrow: 'وصل حديثاً · أصلي ١٠٠٪',
-    s2Title: 'يد تحكم <em>DualSense</em> الأصلية لـ PS5 ونظارات الواقع الافتراضي، متوفرة الآن.',
-    s2Sub: 'جميع الألوان مختومة وأصلية ١٠٠٪، إلى جانب PlayStation VR2 وسماعات ألعاب احترافية. جرّبها في المتجر واستلمها في اليوم نفسه.',
-    s2Cta1: 'تسوّق الألعاب والواقع الافتراضي',
-    s2Cta2: 'اسأل عن التوفر عبر واتساب',
+    s2Title: 'يد تحكم <em>DualSense</em> بكل الألوان.',
+    s2Sub: 'أذرع تحكم مختومة ونظارة PS VR2، متوفرة الآن.',
+    s2Cta1: 'تسوّق الألعاب',
+    s2Cta2: 'اسأل عن التوفر',
     s2Wa: 'مرحباً بيغو، ما هي ألوان DualSense ومعدات VR المتوفرة لديكم؟',
-    s3Eyebrow: 'مركز الصيانة · هواتف · أجهزة ألعاب · لابتوب',
-    s3Title: 'شاشة مكسورة؟ بطارية ضعيفة؟ <em>صيانة احترافية</em> بإتقان.',
-    s3Sub: 'آيفون، سامسونج، بلايستيشن واللابتوب، يشخّصها فنيّونا ويصلحونها بقطع عالية الجودة. احصل على تسعيرة فورية عبر واتساب.',
-    s3Cta1: 'احصل على تسعيرة صيانة',
+    s3Eyebrow: 'هواتف · آيفون · جالكسي',
+    s3Title: 'أحدث هواتف <em>آيفون وجالكسي</em>، متوفرة الآن.',
+    s3Sub: 'أحدث الأجهزة الرائدة وهواتف مجددة معتمدة.',
+    s3Cta1: 'تسوّق الهواتف',
     s3Cta2: 'اسألنا عبر واتساب',
-    s3Wa: 'مرحباً بيغو، أحتاج إلى صيانة جهازي. هل يمكنكم المساعدة؟',
-    dots: ['وجهتك المتكاملة', 'يد DualSense الأصلية', 'مركز الصيانة'],
+    s3Wa: 'مرحباً بيغو، ما هي موديلات آيفون وجالكسي المتوفرة لديكم؟',
+    dots: ['ألعاب وتكنولوجيا', 'DualSense الجديدة', 'أحدث الهواتف'],
     slidesLabel: 'أبرز العروض',
     slideOf: 'الشريحة {n} من 3',
-    meta1: 'خرائط جوجل', meta2: 'مفتوح يومياً', meta3: 'منتجات أصلية',
+    meta1: 'خرائط جوجل', meta2: 'مفتوح يومياً', meta3: 'أصلي',
     altStore: 'واجهة متجر بيغو ميغاستور ليلاً في صيدا',
     altWall: 'جدار من أذرع تحكم DualSense وأجهزة الألعاب ومقاود السباق',
     altShelf: 'لوحات مفاتيح وفأرات ألعاب على رفوف مضاءة',
     altCases: 'صناديق كمبيوتر ألعاب بإضاءة RGB معروضة',
     tagStore: 'فرعنا في صيدا', tagWall: 'جدار الألعاب',
-    servicesLabel: 'خدماتنا',
-    svc: ['الهواتف', 'الصيانة', 'اللابتوب', 'الألعاب', 'العملات الرقمية', 'تحويل الأموال'],
-    txKicker: 'تحويل الأموال',
-    txTitle: 'مركز <em>تحويل الأموال</em> والحوالات',
-    txSub: 'أرسل واستلم أموالك من فرعنا في صيدا، المفتوح يومياً حتى الواحدة بعد منتصف الليل. أحضر هويتك واستلم حوالتك خلال دقائق.',
-    wuName: 'ويسترن يونيون', wuDesc: 'تحويلات مالية دولية ومحلية سريعة', wuTag: 'دولي · محلي',
-    mgName: 'موني جرام', mgDesc: 'خدمات إرسال واستلام عالمية موثوقة', mgTag: 'إرسال · استلام',
-    whName: 'ويش موني', whDesc: 'تحويلات محلية فورية، دفع فواتير وتعبئة رصيد', whTag: 'فواتير · تعبئة رصيد',
-    alsoTitle: 'متوفر أيضاً',
-    also: ['صرافة العملات $ € £', 'فودافون كاش', 'زين كاش'],
-    alsoNote: 'لا حاجة لموعد مسبق. اسأل عند الصندوق أو راسلنا أولاً لمعرفة الأسعار.',
-    bringTitle: 'متطلبات استلام أو إرسال الحوالة',
-    bring: ['هوية شخصية صالحة أو جواز سفر', 'رقم تتبع الحوالة (MTCN / الرمز المرجعي)', 'الاسم الكامل للمرسل أو المستلم والبلد'],
-    txCta: 'استفسر عن حوالة',
-    txWa: 'مرحباً بيغو، أود الاستفسار عن حوالة مالية.',
-    catKicker: 'تسوّق حسب القسم',
-    catTitle: 'جهّز نفسك <em>على طريقتك</em>',
-    catSub: 'هواتف أصلية، معدات ألعاب وكمبيوتر، لابتوبات وأجهزة مجددة مضمونة، جميعها على رفوفنا في صيدا.',
-    shop: 'تسوّق',
-    shopAll: 'تسوّق جميع المنتجات',
-    shopAllSub: 'تصفّح الكتالوج الكامل',
+    hotTitle: 'الأكثر طلباً الآن',
+    shopAll: 'تسوّق الكل',
+    shopAllLong: 'تسوّق جميع المنتجات',
+    dsKicker: 'تحت الضوء · PS5',
+    dsName: 'يد تحكم DualSense اللاسلكية',
+    colour: 'اللون',
+    bnTitle: 'جهّز <em>تجميعة أحلامك.</em>',
+    bnCta: 'تسوّق معدات الكمبيوتر',
+    catTitle: 'تسوّق حسب القسم',
+    catShort: { gaming: 'الألعاب و VR', phones: 'الهواتف', pc: 'ألعاب الكمبيوتر', laptops: 'اللابتوبات', accessories: 'الإكسسوارات', refurbished: 'أجهزة مجددة', all: 'تسوّق الكل' },
     items: '{n} منتج',
     item: 'منتج واحد',
-    spKicker: 'تحت الضوء · PS5 والواقع الافتراضي',
-    spTitle: 'يد تحكم <em>DualSense</em> الأصلية لـ PS5',
-    spSub: 'مباشرة من جدار الألعاب لدينا: أذرع تحكم مختومة وأصلية ١٠٠٪ بكل الألوان، ومعدات VR لتجربة كاملة.',
-    spPoints: ['مختومة وأصلية ١٠٠٪', 'جرّبها بيدك في المتجر', 'استلام اليوم أو توصيل ضمن صيدا'],
-    spCta: 'تسوّق جميع الألعاب',
-    spCaption: 'جدار الألعاب في بيغو ميغاستور',
-    rpKicker: 'مركز الصيانة',
-    rpTitle: 'مركز الصيانة <em>وإعادة تدوير الإلكترونيات</em>',
-    rpSub: 'الشاشات، البطاريات، منافذ الشحن ومشاكل البرمجيات للهواتف وأجهزة الألعاب واللابتوب. اختر جهازك والمشكلة، وسنرسل لك التسعيرة عبر واتساب.',
-    rpPoints: ['تسعيرة واضحة قبل بدء العمل', 'قطع غيار عالية الجودة', 'بياناتك تبقى خاصة'],
-    step1: 'اختر جهازك', step2: 'حدد المشكلة', step3: 'احصل على تسعيرة فورية عبر واتساب',
+    txTitle: 'أرسل حوالة',
+    txSub: 'ويش، ويسترن يونيون والمزيد، في فرعنا في صيدا حتى الواحدة فجراً.',
+    txPartners: 'شركاؤنا',
+    fx: 'صرافة $ € £',
+    txCta: 'أرسل حوالة',
+    txWa: 'مرحباً بيغو، أود إرسال حوالة.',
+    altTx: 'الدفع بالهاتف عند الصندوق',
+    rpTitle: 'صيانة <em>باحترافية.</em>',
+    rpSub: 'هواتف، أجهزة ألعاب ولابتوبات، بقطع غيار عالية الجودة.',
+    altRepair: 'فنّي يصلح هاتفاً ذكياً',
+    devLabel: 'الجهاز', issLabel: 'المشكلة',
     devices: { iphone: 'آيفون', samsung: 'سامسونج', playstation: 'بلايستيشن', laptop: 'لابتوب' },
     issues: { screen: 'الشاشة', battery: 'البطارية', port: 'منفذ الشحن', software: 'البرمجيات' },
-    yourReq: 'طلبك',
     pick: 'اختر الجهاز والمشكلة',
-    rpBtn: 'احصل على التسعيرة عبر واتساب',
+    rpBtn: 'احصل على تسعيرة عبر واتساب',
     rpMsg: 'مرحباً بيغو، أحتاج تسعيرة صيانة: {d} – {i}',
-    stepLabel: 'الخطوة',
-    ecoTitle: 'نقطة إعادة تدوير الإلكترونيات',
-    ecoText: 'ساهم في حماية البيئة عبر تسليم البطاريات والأجهزة الإلكترونية القديمة لإعادة تدويرها بأمان.',
-    ecoCta: 'موقع المتجر',
-    vKicker: 'زورونا',
-    vTitle: 'موقعنا، طرق الدفع <em>وآراء العملاء</em>',
-    vSub: 'تجدنا في شارع رفيق الحريري في صيدا، مفتوحون كل يوم من الثامنة صباحاً حتى الواحدة بعد منتصف الليل.',
-    rating: 'تقييم على خرائط جوجل',
-    ratingLink: 'اقرأ التقييمات على خرائط جوجل',
-    payTitle: 'طرق الدفع',
-    pays: ['البطاقات المصرفية', 'الدفع اللاتلامسي (NFC)', 'الدفع النقدي والشيكات'],
-    amenTitle: 'المرافق',
-    amens: ['موقف مجاني', 'مدخل ومقاعد مجهزة لذوي الاحتياجات الخاصة', 'خدمة واي فاي مجانية'],
-    addrLabel: 'العنوان', hoursLabel: 'ساعات العمل', waLabel: 'واتساب',
+    vTitle: 'زورونا في المتجر',
+    parking: 'موقف مجاني',
+    rating: '5.0 على خرائط جوجل',
     directions: 'احصل على الاتجاهات',
     vWa: 'راسلنا عبر واتساب',
     vWaMsg: 'مرحباً بيغو، أخطط لزيارة المتجر. هل أنتم مفتوحون الآن؟',
   },
 };
 
-const SLIDE_MS = 7000;
 const DEVICE_ICONS = { iphone: 'phone', samsung: 'phone', playstation: 'controller', laptop: 'laptop' };
 const ISSUE_ICONS = { screen: 'screen', battery: 'battery', port: 'port', software: 'software' };
+const HOT_ORDER = ['gaming', 'phones', 'laptops', 'pc']; // one of each first, so the grid mixes categories
+const CAT_ORDER = ['gaming', 'phones', 'pc', 'laptops', 'accessories', 'refurbished', 'all'];
 
 // Module-level state survives a language re-render.
 let heroIdx = 0;
+let dsIdx = 0;
 const repair = { device: null, issue: null };
 
 const fill = (s, map) => s.replace(/\{(\w)\}/g, (_, k) => map[k] ?? '');
-const stars = (n = 5) => `<span class="stars" aria-hidden="true">${icon('star').repeat(n)}</span>`;
+const priceHTML = (p) => `${fmtPrice(p.price)}${p.compareAt ? `<s>${fmtPrice(p.compareAt)}</s>` : ''}`;
+const productHref = (p) => `#/product/${encodeURIComponent(p.id)}`;
+const waBtn = (msg, label, cls = '') => `<a class="btn btn-wa${cls}" href="${waLink(msg)}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(label)}</span></a>`;
+
+/** Short section head: a title and, optionally, one link at the end. */
+const head = (id, title, link) => `
+  <header class="hhead" data-reveal>
+    <h2 id="${id}">${title}</h2>
+    ${link ? `<a class="hlink" href="${link.href}">${esc(link.label)}${icon('arrow')}</a>` : ''}
+  </header>`;
 
 // ---------------------------------------------------------------- Hero
 function heroHTML() {
   const slides = [
     { eb: 's1Eyebrow', title: 's1Title', sub: 's1Sub', ctas: `
-        <a class="btn btn-red" href="#/transfer">${icon('transfer')}<span>${esc(L(S, 's1Cta1'))}</span></a>
-        <a class="btn btn-ghost" href="#/category/all"><span>${esc(L(S, 's1Cta2'))}</span>${icon('arrow')}</a>
-        <a class="btn btn-wa" href="${waLink(t('wa.default'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's1Cta3'))} <span dir="ltr">${WA_DISPLAY}</span></span></a>` },
+        <a class="btn btn-red" href="#/category/all">${icon('cart')}<span>${esc(L(S, 's1Cta1'))}</span></a>
+        <a class="btn btn-ghost" href="#/category/gaming">${icon('controller')}<span>${esc(L(S, 's1Cta2'))}</span></a>` },
     { eb: 's2Eyebrow', title: 's2Title', sub: 's2Sub', ctas: `
         <a class="btn btn-red" href="#/category/gaming">${icon('controller')}<span>${esc(L(S, 's2Cta1'))}</span></a>
-        <a class="btn btn-wa" href="${waLink(L(S, 's2Wa'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's2Cta2'))}</span></a>` },
+        ${waBtn(L(S, 's2Wa'), L(S, 's2Cta2'))}` },
     { eb: 's3Eyebrow', title: 's3Title', sub: 's3Sub', ctas: `
-        <a class="btn btn-red" href="#/repairs">${icon('repair')}<span>${esc(L(S, 's3Cta1'))}</span></a>
-        <a class="btn btn-wa" href="${waLink(L(S, 's3Wa'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's3Cta2'))}</span></a>` },
+        <a class="btn btn-red" href="#/category/phones">${icon('phone')}<span>${esc(L(S, 's3Cta1'))}</span></a>
+        ${waBtn(L(S, 's3Wa'), L(S, 's3Cta2'))}` },
   ];
   const dots = L(S, 'dots');
   return `
@@ -255,133 +217,138 @@ function heroHTML() {
   </section>`;
 }
 
-function servicesHTML() {
-  const items = [
-    ['phone', '#/category/phones'], ['repair', '#/repairs'], ['laptop', '#/category/laptops'],
-    ['controller', '#/category/gaming'], ['crypto', '#/transfer'], ['transfer', '#/transfer'],
-  ];
-  const labels = L(S, 'svc');
-  return `
-  <nav class="services" aria-label="${esc(L(S, 'servicesLabel'))}">
-    <div class="container">
-      ${items.map(([ic, href], i) => `<a class="svc" href="${href}">${icon(ic)}<span>${esc(labels[i])}</span></a>`).join('')}
-    </div>
-  </nav>`;
+// ---------------------------------------------------------------- Hot right now (+ DualSense colours)
+const dualsenses = () => products.filter((p) => p.id.startsWith('dualsense-'));
+const colourOf = (p) => tr(p.name).split(' – ').pop();
+
+function hotList() {
+  const pool = products.filter((p) => p.featured && !p.id.startsWith('dualsense-'));
+  const out = [];
+  // round-robin through the categories so the first four already mix gaming, phones, laptops and PC
+  while (pool.length) {
+    let took = false;
+    for (const c of HOT_ORDER) {
+      const i = pool.findIndex((p) => p.category === c);
+      if (i > -1) { out.push(pool.splice(i, 1)[0]); took = true; }
+    }
+    if (!took) out.push(...pool.splice(0));
+  }
+  return out.slice(0, 6);
 }
 
-// ---------------------------------------------------------------- Money transfer
-function transferHTML() {
-  const ar = getLang() === 'ar';
-  const partners = [
-    { k: 'wu', mono: 'WU', word: 'WESTERN UNION', icon: 'transfer' },
-    { k: 'mg', mono: 'MG', word: 'MoneyGram', icon: 'transfer' },
-    { k: 'wh', mono: 'W', word: 'whish money', icon: 'transfer' },
-  ];
-  const alsoIcons = ['cash', 'phone', 'phone'];
+function hotCard(p) {
+  const name = tr(p.name);
+  return `<article class="hcard tilt" data-reveal>
+    <a class="hcard-media" href="${productHref(p)}" tabindex="-1" aria-hidden="true">${productTile(p, 'card')}</a>
+    <div class="hcard-body">
+      <a class="hcard-name" href="${productHref(p)}">${esc(name)}</a>
+      <div class="hcard-buy">
+        <span class="price">${priceHTML(p)}</span>
+        <button type="button" class="btn btn-red hcard-add" data-add="${esc(p.id)}" aria-label="${esc(t('common.addToCart'))}: ${esc(name)}" title="${esc(t('common.addToCart'))}">${icon('cart')}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function dsCardHTML(list) {
+  if (!list.length) return '';
+  if (dsIdx >= list.length) dsIdx = 0;
+  const p = list[dsIdx];
+  return `<article class="ds tilt" id="dsCard" data-reveal>
+    <span class="ds-glow" style="--c:${esc(p.tint || '#e3051b')}" aria-hidden="true"></span>
+    <a class="ds-media" id="dsLink" href="${productHref(p)}" aria-label="${esc(tr(p.name))}">
+      <img id="dsImg" src="${esc(p.image || '')}" alt="${esc(tr(p.name))}" width="900" height="900" loading="lazy" decoding="async" />
+    </a>
+    <div class="ds-body">
+      <p class="ds-kicker">${esc(L(S, 'dsKicker'))}</p>
+      <h3 class="ds-name">${esc(L(S, 'dsName'))}</h3>
+      <div class="ds-pick">
+        <div class="swatches" role="group" aria-label="${esc(L(S, 'colour'))}">
+          ${list.map((d, i) => `<button type="button" class="sw" data-ds="${i}" style="--c:${esc(d.tint || '#888')}" aria-pressed="${i === dsIdx}" aria-label="${esc(colourOf(d))}" title="${esc(colourOf(d))}"></button>`).join('')}
+        </div>
+        <span class="ds-colour" id="dsColour" aria-live="polite">${esc(colourOf(p))}</span>
+      </div>
+      <div class="ds-buy">
+        <span class="price" id="dsPrice">${priceHTML(p)}</span>
+        <button type="button" class="btn btn-red" id="dsAdd" data-add="${esc(p.id)}">${icon('cart')}<span>${esc(t('common.addToCart'))}</span></button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function hotHTML() {
   return `
-  <section class="section tx" id="transfer">
+  <section class="hsec hot" aria-labelledby="hotTitle">
     <div class="container">
-      ${sectionHead({ kicker: L(S, 'txKicker'), title: L(S, 'txTitle'), sub: L(S, 'txSub') })}
-      <div class="tx-partners">
-        ${partners.map((p) => `
-        <article class="partner partner--${p.k} glass tilt" data-reveal>
-          <span class="partner-led" aria-hidden="true"></span>
-          <div class="partner-top">
-            <span class="partner-mono" aria-hidden="true">${p.mono}</span>
-            <span class="partner-tag">${esc(L(S, p.k + 'Tag'))}</span>
-          </div>
-          <h3 class="partner-word"><span lang="en" dir="ltr">${esc(p.word)}</span>${ar ? `<small>${esc(L(S, p.k + 'Name'))}</small>` : ''}</h3>
-          <p>${esc(L(S, p.k + 'Desc'))}</p>
-        </article>`).join('')}
-      </div>
-      <div class="tx-bottom">
-        <div class="tx-also glass" data-reveal>
-          <h3 class="mini-title">${esc(L(S, 'alsoTitle'))}</h3>
-          <ul class="chips tx-chips">
-            ${L(S, 'also').map((a, i) => `<li class="chip">${icon(alsoIcons[i])}<span>${esc(a)}</span></li>`).join('')}
-          </ul>
-          <p class="tx-note">${esc(L(S, 'alsoNote'))}</p>
-          <span class="tx-mark" aria-hidden="true">${icon('transfer')}</span>
-          <div class="tx-ticker" aria-hidden="true"><span>USD</span><span>EUR</span><span>GBP</span><span>LBP</span></div>
-        </div>
-        <div class="tx-bring glass" data-reveal>
-          <h3 class="mini-title">${esc(L(S, 'bringTitle'))}</h3>
-          <ol class="checklist">
-            ${L(S, 'bring').map((b, i) => `<li><span class="ck" aria-hidden="true">${icon('check')}</span><span><small>0${i + 1}</small>${esc(b)}</span></li>`).join('')}
-          </ol>
-          <a class="btn btn-wa" href="${waLink(L(S, 'txWa'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'txCta'))}</span></a>
+      ${head('hotTitle', esc(L(S, 'hotTitle')), { href: '#/category/all', label: L(S, 'shopAll') })}
+      <div class="hot-grid">
+        ${dsCardHTML(dualsenses())}
+        <div class="hot-track">
+          ${hotList().map(hotCard).join('')}
+          <a class="hcard hcard--all" href="#/category/all"><span class="hcard-all-ico" aria-hidden="true">${icon('arrow')}</span><span>${esc(L(S, 'shopAllLong'))}</span></a>
         </div>
       </div>
+    </div>
+  </section>`;
+}
+
+// ---------------------------------------------------------------- Cinematic PC banner
+function bannerHTML() {
+  return `
+  <section class="hsec hsec--tight" aria-labelledby="bnTitle">
+    <div class="container">
+      <a class="banner tilt" href="#/category/pc" data-reveal>
+        <img src="assets/photos/banner-gaming.jpg" alt="" width="2000" height="1000" loading="lazy" decoding="async" />
+        <span class="banner-shade" aria-hidden="true"></span>
+        <span class="banner-copy">
+          <h2 id="bnTitle">${L(S, 'bnTitle')}</h2>
+          <span class="btn btn-red"><span>${esc(L(S, 'bnCta'))}</span>${icon('arrow')}</span>
+        </span>
+      </a>
     </div>
   </section>`;
 }
 
 // ---------------------------------------------------------------- Categories
 function categoriesHTML() {
-  const cats = categories.filter((c) => c.slug !== 'all');
-  const tile = (c) => {
-    const n = productsIn(c.slug).length;
-    const count = n ? `<span class="cat-count">${esc(n === 1 ? L(S, 'item') : fill(L(S, 'items'), { n }))}</span>` : '';
-    const body = `
-      <div class="cat-body">
-        ${count}
-        <h3>${esc(tr(c.name))}</h3>
-        <p>${esc(tr(c.blurb))}</p>
-        <span class="cat-go">${esc(L(S, 'shop'))} ${icon('arrow')}</span>
-      </div>`;
-    if (c.photo) {
-      return `<a class="cat cat--photo cat--${c.slug} tilt" href="#/category/${c.slug}" data-reveal>
-        <img src="${esc(c.photo)}" alt="${esc(tr(c.name))}" loading="lazy" decoding="async" />
-        <span class="cat-shade" aria-hidden="true"></span>${body}</a>`;
-    }
-    return `<a class="cat cat--icon cat--${c.slug} tilt" href="#/category/${c.slug}" data-reveal>
-      <span class="cat-ico" aria-hidden="true">${icon(c.icon)}</span>${body}</a>`;
+  const short = L(S, 'catShort');
+  const slugs = CAT_ORDER.filter((s) => categories.some((c) => c.slug === s));
+  const tile = (slug) => {
+    const n = slug === 'all' ? products.length : productsIn(slug).length;
+    const count = n === 1 ? L(S, 'item') : fill(L(S, 'items'), { n });
+    return `<a class="ctile ctile--${slug} tilt" href="#/category/${slug}" data-reveal>
+      <img src="assets/photos/cat-${slug}.jpg" alt="" width="1200" height="1200" loading="lazy" decoding="async" />
+      <span class="ctile-copy"><strong>${esc(short[slug])}</strong><small>${esc(count)}</small></span>
+      <span class="ctile-go" aria-hidden="true">${icon('arrow')}</span>
+    </a>`;
   };
   return `
-  <section class="section section--alt cats-sec">
+  <section class="hsec cats" aria-labelledby="catTitle">
     <div class="container">
-      <div class="cats-head">
-        ${sectionHead({ kicker: L(S, 'catKicker'), title: L(S, 'catTitle'), sub: L(S, 'catSub') })}
-      </div>
-      <div class="bento">
-        ${cats.map(tile).join('')}
-        <a class="cat cat--all tilt" href="#/category/all" data-reveal>
-          <span class="cat-ico" aria-hidden="true">${icon('grid')}</span>
-          <div class="cat-body"><h3>${esc(L(S, 'shopAll'))}</h3><p>${esc(L(S, 'shopAllSub'))}</p></div>
-          <span class="cat-arrow" aria-hidden="true">${icon('arrow')}</span>
-        </a>
-      </div>
+      ${head('catTitle', esc(L(S, 'catTitle')))}
+      <div class="cgrid">${slugs.map(tile).join('')}</div>
     </div>
   </section>`;
 }
 
-// ---------------------------------------------------------------- Spotlight
-function spotlightHTML() {
-  let list = products.filter((p) => p.spotlight);
-  if (!list.length) list = products.filter((p) => p.category === 'gaming');
-  list = list.slice(0, 4);
+// ---------------------------------------------------------------- Money transfer
+function transferHTML() {
+  const marks = [['wu', 'WESTERN UNION'], ['mg', 'MoneyGram'], ['wh', 'whish money'], ['vf', 'Vodafone Cash'], ['zn', 'Zain Cash']];
   return `
-  <section class="section section--charcoal spot" aria-labelledby="spotTitle">
-    <div class="spot-rgb" aria-hidden="true"></div>
+  <section class="hsec tx" id="transfer" aria-labelledby="txTitle">
     <div class="container">
-      <div class="spot-top">
-        <figure class="frame rgb-frame" data-reveal>
-          <img src="assets/gaming-wall.jpg" alt="${esc(L(S, 'altWall'))}" width="1337" height="665" loading="lazy" decoding="async" />
-          <figcaption>${esc(L(S, 'spCaption'))}</figcaption>
-        </figure>
-        <div class="spot-copy">
-          <header class="section-head" data-reveal>
-            <span class="kicker"><b></b>${esc(L(S, 'spKicker'))}</span>
-            <h2 id="spotTitle">${L(S, 'spTitle')}</h2>
-            <p>${esc(L(S, 'spSub'))}</p>
-          </header>
-          <ul class="ticks" data-reveal>
-            ${L(S, 'spPoints').map((p) => `<li>${icon('check')}<span>${esc(p)}</span></li>`).join('')}
+      <div class="tx-band" data-reveal>
+        <div class="tx-media"><img src="assets/photos/banner-transfer.jpg" alt="${esc(L(S, 'altTx'))}" width="1600" height="1000" loading="lazy" decoding="async" /></div>
+        <div class="tx-copy">
+          <h2 id="txTitle">${esc(L(S, 'txTitle'))}</h2>
+          <p>${L(S, 'txSub')}</p>
+          <ul class="tx-marks" aria-label="${esc(L(S, 'txPartners'))}">
+            ${marks.map(([k, w]) => `<li class="mk mk--${k}" lang="en" dir="ltr">${esc(w)}</li>`).join('')}
+            <li class="mk mk--fx">${esc(L(S, 'fx'))}</li>
           </ul>
-          <a class="btn btn-ghost" href="#/category/gaming" data-reveal><span>${esc(L(S, 'spCta'))}</span>${icon('arrow')}</a>
+          ${waBtn(L(S, 'txWa'), L(S, 'txCta'))}
         </div>
       </div>
-      ${list.length ? `<div class="pgrid spot-grid">${list.map((p) => productCard(p, { dark: true })).join('')}</div>` : ''}
     </div>
   </section>`;
 }
@@ -390,95 +357,56 @@ function spotlightHTML() {
 function repairStateHTML() {
   const d = repair.device ? L(S, 'devices')[repair.device] : null;
   const i = repair.issue ? L(S, 'issues')[repair.issue] : null;
-  return d || i ? `${esc(d || '…')} <span aria-hidden="true">–</span> ${esc(i || '…')}` : esc(L(S, 'pick'));
+  return d || i ? `${esc(d || '…')} <span aria-hidden="true">·</span> ${esc(i || '…')}` : esc(L(S, 'pick'));
 }
 
 function repairsHTML() {
-  const devs = L(S, 'devices');
-  const iss = L(S, 'issues');
   const chips = (obj, key, icons) => Object.keys(obj).map((k) =>
     `<button type="button" class="chip" data-r${key}="${k}" aria-pressed="${repair[key === 'dev' ? 'device' : 'issue'] === k}">${icon(icons[k])}<span>${esc(obj[k])}</span></button>`).join('');
   return `
-  <section class="section rp" id="repairs">
-    <div class="container">
-      <div class="rp-grid">
-        <div class="rp-intro">
-          ${sectionHead({ kicker: L(S, 'rpKicker'), title: L(S, 'rpTitle'), sub: L(S, 'rpSub') })}
-          <ul class="ticks" data-reveal>
-            ${L(S, 'rpPoints').map((p) => `<li>${icon('shield')}<span>${esc(p)}</span></li>`).join('')}
-          </ul>
-        </div>
-        <div class="rflow glass" data-reveal id="rflow">
-          <ol class="rsteps" aria-hidden="true">
-            <li data-step="1"><span>1</span></li><li data-step="2"><span>2</span></li><li data-step="3"><span>3</span></li>
-            <i class="rsteps-fill"></i>
-          </ol>
-          <fieldset class="rstep">
-            <legend><small>${esc(L(S, 'stepLabel'))} 1</small>${esc(L(S, 'step1'))}</legend>
-            <div class="chips">${chips(devs, 'dev', DEVICE_ICONS)}</div>
-          </fieldset>
-          <fieldset class="rstep">
-            <legend><small>${esc(L(S, 'stepLabel'))} 2</small>${esc(L(S, 'step2'))}</legend>
-            <div class="chips">${chips(iss, 'iss', ISSUE_ICONS)}</div>
-          </fieldset>
-          <div class="rstep rstep--go">
-            <p class="legend"><small>${esc(L(S, 'stepLabel'))} 3</small>${esc(L(S, 'step3'))}</p>
-            <div class="rsummary"><span class="rs-label">${esc(L(S, 'yourReq'))}</span><strong id="rSummary" aria-live="polite">${repairStateHTML()}</strong></div>
-            <button type="button" class="btn btn-wa btn-block" id="repairGo"${repair.device && repair.issue ? '' : ' disabled'}>${icon('whatsapp')}<span>${esc(L(S, 'rpBtn'))}</span></button>
+  <section class="hsec rp" id="repairs" aria-labelledby="rpTitle">
+    <div class="container rp-grid">
+      <div class="rp-media" data-reveal>
+        <img src="assets/photos/banner-repair.jpg" alt="${esc(L(S, 'altRepair'))}" width="1600" height="1000" loading="lazy" decoding="async" />
+      </div>
+      <div class="rp-copy" data-reveal>
+        <h2 id="rpTitle">${L(S, 'rpTitle')}</h2>
+        <p class="hsub">${esc(L(S, 'rpSub'))}</p>
+        <div class="rflow" id="rflow">
+          <div class="rrow" role="group" aria-label="${esc(L(S, 'devLabel'))}"><span class="rlbl" aria-hidden="true">${esc(L(S, 'devLabel'))}</span><div class="chips">${chips(L(S, 'devices'), 'dev', DEVICE_ICONS)}</div></div>
+          <div class="rrow" role="group" aria-label="${esc(L(S, 'issLabel'))}"><span class="rlbl" aria-hidden="true">${esc(L(S, 'issLabel'))}</span><div class="chips">${chips(L(S, 'issues'), 'iss', ISSUE_ICONS)}</div></div>
+          <div class="rgo">
+            <button type="button" class="btn btn-wa" id="repairGo"${repair.device && repair.issue ? '' : ' disabled'}>${icon('whatsapp')}<span>${esc(L(S, 'rpBtn'))}</span></button>
+            <span class="rsum" id="rSummary" aria-live="polite">${repairStateHTML()}</span>
           </div>
         </div>
       </div>
-      <aside class="eco" data-reveal>
-        <span class="eco-ico" aria-hidden="true">${icon('leaf')}</span>
-        <div><h3>${esc(L(S, 'ecoTitle'))}</h3><p>${esc(L(S, 'ecoText'))}</p></div>
-        <a class="btn btn-ghost btn-sm" href="#/visit">${icon('pin')}<span>${esc(L(S, 'ecoCta'))}</span></a>
-      </aside>
     </div>
   </section>`;
 }
 
 // ---------------------------------------------------------------- Visit
 function visitHTML() {
-  const payIcons = ['card', 'nfc', 'cash'];
-  const amenIcons = ['parking', 'accessible', 'wifi'];
+  const facts = [
+    ['pin', esc(t('strip.address'))],
+    ['clock', esc(t('footer.hoursValue'))],
+    ['parking', esc(L(S, 'parking'))],
+    ['star', esc(L(S, 'rating'))],
+  ];
   return `
-  <section class="section section--alt visit" id="visit">
-    <div class="container">
-      ${sectionHead({ kicker: L(S, 'vKicker'), title: L(S, 'vTitle'), sub: L(S, 'vSub') })}
-      <div class="visit-grid">
-        <figure class="frame visit-photo" data-reveal>
-          <img src="assets/storefront.jpg" alt="${esc(L(S, 'altStore'))}" width="1336" height="1400" loading="lazy" decoding="async" />
-          <figcaption>${icon('pin')}<span>${esc(t('strip.address'))}</span></figcaption>
-        </figure>
-        <div class="visit-info">
-          <div class="rating glass" data-reveal>
-            <div class="rating-num"><strong>5.0</strong>${stars()}</div>
-            <div>
-              <p class="rating-label">${esc(L(S, 'rating'))}</p>
-              <a class="rating-link" href="${MAPS_URL}" target="_blank" rel="noopener">${esc(L(S, 'ratingLink'))} ${icon('arrow')}</a>
-            </div>
-          </div>
-          <dl class="vfacts" data-reveal>
-            <div>${icon('pin')}<dt>${esc(L(S, 'addrLabel'))}</dt><dd>${esc(t('strip.address'))}</dd></div>
-            <div>${icon('clock')}<dt>${esc(L(S, 'hoursLabel'))}</dt><dd>${esc(t('footer.hoursValue'))}</dd></div>
-            <div>${icon('whatsapp')}<dt>${esc(L(S, 'waLabel'))}</dt><dd dir="ltr">${WA_DISPLAY}</dd></div>
-          </dl>
-          <div class="vblocks">
-            <div class="vblock glass" data-reveal>
-              <h3 class="mini-title">${esc(L(S, 'payTitle'))}</h3>
-              <ul class="vlist">${L(S, 'pays').map((p, i) => `<li>${icon(payIcons[i])}<span>${esc(p)}</span></li>`).join('')}</ul>
-            </div>
-            <div class="vblock glass" data-reveal>
-              <h3 class="mini-title">${esc(L(S, 'amenTitle'))}</h3>
-              <ul class="vlist">${L(S, 'amens').map((p, i) => `<li>${icon(amenIcons[i])}<span>${esc(p)}</span></li>`).join('')}</ul>
-            </div>
-          </div>
-          <div class="visit-ctas" data-reveal>
-            <a class="btn btn-red" href="${MAPS_URL}" target="_blank" rel="noopener">${icon('pin')}<span>${esc(L(S, 'directions'))}</span></a>
-            <a class="btn btn-wa" href="${waLink(L(S, 'vWaMsg'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 'vWa'))}</span></a>
-          </div>
+  <section class="hsec visit" id="visit" aria-labelledby="vTitle">
+    <div class="container visit-grid">
+      <div class="visit-copy" data-reveal>
+        <h2 id="vTitle">${esc(L(S, 'vTitle'))}</h2>
+        <ul class="vfacts">${facts.map(([ic, txt]) => `<li class="vf--${ic}">${icon(ic)}<span>${txt}</span></li>`).join('')}</ul>
+        <div class="visit-ctas">
+          <a class="btn btn-red" href="${MAPS_URL}" target="_blank" rel="noopener">${icon('pin')}<span>${esc(L(S, 'directions'))}</span></a>
+          ${waBtn(L(S, 'vWaMsg'), L(S, 'vWa'))}
         </div>
       </div>
+      <figure class="visit-photo" data-reveal>
+        <img src="assets/storefront.jpg" alt="${esc(L(S, 'altStore'))}" width="1336" height="1400" loading="lazy" decoding="async" />
+      </figure>
     </div>
   </section>`;
 }
@@ -488,8 +416,7 @@ const led = () => '<div class="led-line" aria-hidden="true"></div>';
 export default {
   title: () => '',
   render() {
-    return heroHTML() + servicesHTML() + transferHTML() + led() + categoriesHTML() + spotlightHTML()
-      + repairsHTML() + led() + visitHTML();
+    return heroHTML() + hotHTML() + bannerHTML() + categoriesHTML() + led() + transferHTML() + repairsHTML() + visitHTML();
   },
   mount(root) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -576,8 +503,13 @@ export default {
     let geo = { ox: 0, oy: 0, rx: 0, ry: 0 };
     const measure = () => {
       const w = stage.clientWidth;
-      const rx = Math.min(w * (w < 560 ? 0.4 : 0.44), 270);
-      geo = { ox: h3dEl.offsetLeft + h3dEl.offsetWidth / 2, oy: h3dEl.offsetTop + h3dEl.offsetHeight / 2, rx, ry: rx * 0.36 };
+      const ox = h3dEl.offsetLeft + h3dEl.offsetWidth / 2;
+      // Keep the side cards inside the window (Windows laptops at 1280-1366px clipped them).
+      const cxPage = stage.getBoundingClientRect().left + ox;
+      const vw = document.documentElement.clientWidth;
+      const half = 0.82 * Math.max(...cards.map((c) => c.offsetWidth)) / 2 + 8;
+      const rx = Math.max(60, Math.min(w * (w < 560 ? 0.4 : 0.44), 270, vw - cxPage - half, cxPage - half));
+      geo = { ox, oy: h3dEl.offsetTop + h3dEl.offsetHeight / 2, rx, ry: rx * 0.36 };
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -619,11 +551,14 @@ export default {
     });
     io.observe(hero);
     const t0 = performance.now();
+    let lastT = t0;
     function loop() {
       raf = 0;
       if (!heroOn) return;
-      cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
       const now = performance.now();
+      const dt = Math.min((now - lastT) / 1000, 0.1); lastT = now;
+      const ease = 1 - Math.pow(0.94, dt * 60); // same feel on 60 Hz phones and 144 Hz monitors
+      cx += (tx - cx) * ease; cy += (ty - cy) * ease;
       const b = reduce ? 1 : bootAt === null ? 0 : Math.min(1, (now - bootAt) / 1500);
       place((now - t0) / 1000, b === 0 ? 0 : easeOutBack(b));
       raf = requestAnimationFrame(loop);
@@ -635,24 +570,44 @@ export default {
     const onVis = () => hero.classList.toggle('p-hidden', document.hidden);
     on(document, 'visibilitychange', onVis);
 
-    // --- Repair quote flow
+    // --- DualSense colour picker: swaps photo, link, price and the add-to-cart id in place.
+    const ds = root.querySelector('#dsCard');
+    if (ds) {
+      const list = dualsenses();
+      const img = ds.querySelector('#dsImg');
+      on(ds, 'click', (e) => {
+        const sw = e.target.closest('[data-ds]');
+        if (!sw) return;
+        const i = +sw.dataset.ds;
+        const p = list[i];
+        if (!p || i === dsIdx) return;
+        dsIdx = i;
+        const name = tr(p.name);
+        ds.querySelectorAll('[data-ds]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.ds === i)));
+        ds.querySelector('#dsLink').href = productHref(p);
+        ds.querySelector('#dsLink').setAttribute('aria-label', name);
+        ds.querySelector('#dsColour').textContent = colourOf(p);
+        ds.querySelector('#dsPrice').innerHTML = priceHTML(p);
+        ds.querySelector('#dsAdd').dataset.add = p.id;
+        ds.querySelector('.ds-glow').style.setProperty('--c', p.tint || '#e3051b');
+        img.alt = name;
+        if (p.image) {
+          img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
+          img.src = p.image;
+        }
+      });
+    }
+
+    // --- Repair quick quote
     const flow = root.querySelector('#rflow');
     const btn = root.querySelector('#repairGo');
     const summary = root.querySelector('#rSummary');
     const sync = () => {
-      const step = repair.device && repair.issue ? 3 : repair.device || repair.issue ? 2 : 1;
-      flow.dataset.step = step;
-      flow.querySelectorAll('.rsteps li').forEach((li) => {
-        const n = +li.dataset.step;
-        const done = (n === 1 && repair.device) || (n === 2 && repair.issue) || (n === 3 && repair.device && repair.issue);
-        li.classList.toggle('done', !!done);
-      });
-      const doneCount = (repair.device ? 1 : 0) + (repair.issue ? 1 : 0);
-      flow.style.setProperty('--prog', doneCount / 2);
       flow.querySelectorAll('[data-rdev]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.rdev === repair.device)));
       flow.querySelectorAll('[data-riss]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.riss === repair.issue)));
       btn.disabled = !(repair.device && repair.issue);
       summary.innerHTML = repairStateHTML();
+      summary.classList.toggle('ready', !btn.disabled);
     };
     on(flow, 'click', (e) => {
       const dev = e.target.closest('[data-rdev]');
