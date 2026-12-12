@@ -25,7 +25,8 @@
   </script>
 </head>
 <body>
-  <!-- Power-on intro: plays on every full page load (about 2.3 s), click or any key skips it. -->
+  <!-- Power-on intro: plays on every full page load (about 2.3 s), click or any key skips it.
+       With reduced motion (e.g. Windows "Animation effects" off) it is a short, calm fade instead. -->
   <div id="intro" aria-hidden="true">
     <div class="intro-panel intro-top"></div>
     <div class="intro-panel intro-bot"></div>
@@ -49,11 +50,11 @@
     (function () {
       var d = document.documentElement, el = document.getElementById('intro');
       var rm = false; try { rm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-      window.__pigoIntro = !rm;
-      if (rm) { el.parentNode.removeChild(el); return; }
+      window.__pigoIntro = true;
+      if (rm) el.classList.add('intro-calm');
       el.querySelector('.intro-txt').textContent = d.lang === 'ar' ? 'جارٍ التشغيل' : 'Powering on';
       d.classList.add('intro-play');
-      var done = false, t = setTimeout(out, 2300);
+      var done = false, t = setTimeout(out, rm ? 1500 : 2300);
       function out() {
         if (done) return; done = true; clearTimeout(t);
         window.__pigoIntro = false;

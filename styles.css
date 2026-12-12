@@ -464,3 +464,21 @@ html[lang="ar"] .intro-txt { font: 600 13px/1 var(--font-ar); letter-spacing: 0;
 @keyframes introBar { 0% { transform: scaleX(0); } 55% { transform: scaleX(.62); } 100% { transform: scaleX(1); } }
 @keyframes introGrid { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
 @keyframes introSeam { 0% { opacity: 1; transform: scaleX(0); } 35% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+/* Calm intro for reduced motion: the finished logo fades in and out (no zoom, flash, shockwave or split).
+   The !important durations beat the global reduced-motion kill-switch above for these few fades only. */
+#intro.intro-calm .intro-logo { animation: none; transform: none; filter: drop-shadow(0 0 12px rgba(227, 5, 27, .5)); }
+#intro.intro-calm .il-arc, #intro.intro-calm .il-bar { animation: none; stroke-dashoffset: 0; opacity: 1; }
+#intro.intro-calm .il-pig, #intro.intro-calm .il-mega { animation: none; opacity: 1; }
+#intro.intro-calm .intro-shock, #intro.intro-calm .intro-seam { display: none; }
+#intro.intro-calm .intro-grid { animation: none; }
+#intro.intro-calm .intro-core { animation: introFadeIn .5s ease both; }
+#intro.intro-calm .intro-load i { animation: introBar 1.2s .1s linear forwards; }
+#intro.intro-calm.is-out { opacity: 0; transition: opacity .55s ease; }
+#intro.intro-calm.is-out .intro-panel { transform: none; }
+#intro.intro-calm.is-out .intro-core { transform: none; filter: none; }
+@keyframes introFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #intro.intro-calm .intro-core { animation-duration: .5s !important; }
+  #intro.intro-calm .intro-load i { animation-duration: 1.2s !important; }
+  #intro.intro-calm.is-out { transition-duration: .55s !important; }
+}

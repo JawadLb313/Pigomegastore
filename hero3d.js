@@ -3,14 +3,33 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './assets/vendor/RoomEnvironment.js';
 
-// Returns { destroy() } — call it when the hero leaves the page (route change).
-export function mountHero3D(host) {
-  if (!host) return { destroy() {} };
+// Returns { destroy() }, or null when WebGL 2 is unavailable (no GPU acceleration, blocked driver, or
+// disabled by policy): the caller then shows the CSS emblem instead. opts.onFail runs if the GPU context is
+// lost later. Reduced motion keeps a calm sway instead of the spin-up and pointer parallax.
+export function mountHero3D(host, opts = {}) {
+  if (!host) return null;
+  try { return build(host, opts); } catch (e) {
+    console.warn('Pigo: 3D emblem unavailable, using the CSS emblem.', e);
+    host.querySelectorAll('canvas').forEach((c) => c.remove());
+    return null;
+  }
+}
+
+function build(host, opts) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { host.classList.add('no-webgl'); return { destroy() {} }; }
+  const calm = reduce ? 0.4 : 1;
+  // three.js needs WebGL 2; check quietly first so PCs without it go straight to the CSS emblem.
+  const probe = document.createElement('canvas').getContext('webgl2');
+  if (!probe) throw new Error('WebGL 2 unavailable');
+  probe.getExtension('WEBGL_lose_context')?.loseContext();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  let failed = false;
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (failed) return; failed = true;
+    renderer.setAnimationLoop(null);
+    opts.onFail?.();
+  });
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -101,7 +120,7 @@ export function mountHero3D(host) {
     target.x = (p.clientX / innerWidth - 0.5) * 2;
     target.y = (p.clientY / innerHeight - 0.5) * 2;
   };
-  addEventListener('pointermove', onMove, { passive: true });
+  if (!reduce) addEventListener('pointermove', onMove, { passive: true });
 
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight || 1;
@@ -123,7 +142,7 @@ export function mountHero3D(host) {
   const boot = () => { bootAt = clock.getElapsedTime(); };
   if (!reduce) { if (window.__pigoIntro) addEventListener('pigo:intro', boot, { once: true }); else boot(); }
   const render = () => {
-    const t = clock.getElapsedTime();
+    const t = clock.getElapsedTime() * calm;
     const b = bootAt === null ? 0 : Math.min(1, (t - bootAt) / 1.6);
     const eb = b === 0 ? 0.001 : 1 + 2.4 * (b - 1) ** 3 + 1.4 * (b - 1) ** 2;
     const spin = (1 - (1 - (1 - b) ** 3)) * Math.PI * 2.5;
@@ -133,7 +152,7 @@ export function mountHero3D(host) {
     emblem.rotation.y = Math.sin(t * 0.5) * 0.35 + cur.x * 0.45 + spin;
     emblem.rotation.x = Math.cos(t * 0.4) * 0.12 + cur.y * 0.3;
     emblem.position.y = Math.sin(t * 1.1) * 0.12;
-    trails.children.forEach((m) => { m.rotation.z += m.userData.speed * 0.016; });
+    trails.children.forEach((m) => { m.rotation.z += m.userData.speed * 0.016 * calm; });
     trails.rotation.y = cur.x * 0.25;
     particles.rotation.y = t * 0.02 + cur.x * 0.08;
     halo.material.opacity = (0.75 + Math.sin(t * 2.2) * 0.2) * b + (b > 0 && b < 0.35 ? (0.35 - b) * 2.6 : 0);
@@ -148,7 +167,6 @@ export function mountHero3D(host) {
     pmrem.dispose(); renderer.dispose();
     renderer.domElement.remove();
   };
-  if (reduce) { render(); return { destroy }; }
   renderer.setAnimationLoop(() => { if (visible && !document.hidden) render(); });
   return { destroy };
 }

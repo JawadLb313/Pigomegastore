@@ -3,7 +3,7 @@
 import { L, tr, esc, waLink, icon, productCard, sectionHead, WA_DISPLAY, MAPS_URL } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 import { products, categories, productsIn } from '../products.js';
-import { mountHero3D } from '../hero3d.js';
+import { mountEmblemCSS } from '../emblem-css.js';
 
 const S = {
   en: {
@@ -496,9 +496,26 @@ export default {
     const offs = [];
     const on = (el, ev, fn, opt) => { if (!el) return; el.addEventListener(ev, fn, opt); offs.push(() => el.removeEventListener(ev, fn, opt)); };
 
-    // --- 3D emblem: built once the intro hands over, so its set-up never stutters the intro
-    let h3d = null, alive = true;
-    const mount3d = () => { if (alive && !h3d) h3d = mountHero3D(document.getElementById('hero3d')); };
+    // --- 3D emblem. three.js starts downloading now (during the intro); the scene is built once the
+    // intro hands over, so its set-up never stutters the intro. Without WebGL 2 (common on PCs with no
+    // graphics acceleration), or if three.js fails to load or the GPU context is lost, a CSS 3D emblem
+    // takes its place so the photos always orbit something.
+    const host3d = document.getElementById('hero3d');
+    const mod3d = import('../hero3d.js').catch(() => null);
+    let h3d = null, alive = true, usingCSS = false;
+    const useCSS = () => {
+      if (!alive || usingCSS) return;
+      usingCSS = true;
+      try { h3d?.destroy(); } catch (e) { /* already gone */ }
+      h3d = mountEmblemCSS(host3d);
+    };
+    const mount3d = async () => {
+      const m = await mod3d;
+      if (!alive || h3d) return;
+      let r = null;
+      try { r = m ? m.mountHero3D(host3d, { onFail: useCSS }) : null; } catch (e) { r = null; }
+      if (r && alive && !usingCSS) h3d = r; else { r?.destroy(); useCSS(); }
+    };
     if (window.__pigoIntro) on(window, 'pigo:intro', mount3d, { once: true }); else mount3d();
 
     // --- Hero carousel
@@ -563,7 +580,7 @@ export default {
       geo = { ox: h3dEl.offsetLeft + h3dEl.offsetWidth / 2, oy: h3dEl.offsetTop + h3dEl.offsetHeight / 2, rx, ry: rx * 0.36 };
     };
     measure();
-    const ro = new ResizeObserver(() => { measure(); if (reduce) place(0, 1); });
+    const ro = new ResizeObserver(measure);
     ro.observe(stage);
     const easeOutBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
     let bootAt = null;
@@ -573,7 +590,7 @@ export default {
       const rtl = document.documentElement.dir === 'rtl';
       const dir = rtl ? -1 : 1;
       const spin = (1 - Math.min(1, k)) * Math.PI * 1.2; // sweep-in on power-on
-      const base = dir * (tm / 28 * TAU + spin) + 0.35;
+      const base = dir * (tm / (reduce ? 75 : 28) * TAU + spin) + 0.35;
       const tilt = -0.17 * dir + cx * 0.18;
       const ox = geo.ox + cx * 16, oy = geo.oy + cy * 12;
       const rx = geo.rx * k, ry = geo.ry * k * (1 + cy * 0.35);
@@ -583,7 +600,7 @@ export default {
         const z = Math.sin(th); // +1 nearest, -1 farthest
         const n = (z + 1) / 2;
         const X = ox + x * Math.cos(tilt) - y * Math.sin(tilt);
-        const Y = oy + x * Math.sin(tilt) + y * Math.cos(tilt) + Math.sin(tm * 1.3 + i * 1.7) * 5;
+        const Y = oy + x * Math.sin(tilt) + y * Math.cos(tilt) + Math.sin(tm * 1.3 + i * 1.7) * (reduce ? 0 : 5);
         const sc = (0.64 + 0.36 * n) * (0.35 + 0.65 * Math.min(1, k));
         c.style.setProperty('--ox', `${X.toFixed(1)}px`);
         c.style.setProperty('--oy', `${Y.toFixed(1)}px`);
@@ -598,7 +615,7 @@ export default {
     const io = new IntersectionObserver(([en]) => {
       heroOn = en.isIntersecting;
       hero.classList.toggle('p-off', !heroOn);
-      if (heroOn && !raf && !reduce) raf = requestAnimationFrame(loop);
+      if (heroOn && !raf) raf = requestAnimationFrame(loop);
     });
     io.observe(hero);
     const t0 = performance.now();
@@ -607,15 +624,14 @@ export default {
       if (!heroOn) return;
       cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
       const now = performance.now();
-      const b = bootAt === null ? 0 : Math.min(1, (now - bootAt) / 1500);
+      const b = reduce ? 1 : bootAt === null ? 0 : Math.min(1, (now - bootAt) / 1500);
       place((now - t0) / 1000, b === 0 ? 0 : easeOutBack(b));
       raf = requestAnimationFrame(loop);
     }
-    if (reduce) place(0, 1);
-    else {
-      on(window, 'pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
-      raf = requestAnimationFrame(loop);
-    }
+    // Reduced motion: a slow lap (75 s) with no burst, bob or pointer tilt, rather than a frozen hero.
+    if (!reduce) on(window, 'pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+    place(0, reduce ? 1 : 0);
+    raf = requestAnimationFrame(loop);
     const onVis = () => hero.classList.toggle('p-hidden', document.hidden);
     on(document, 'visibilitychange', onVis);
 
