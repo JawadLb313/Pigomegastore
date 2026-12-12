@@ -390,5 +390,5 @@ html[lang="ar"] .footer h3 { letter-spacing: 0; font-size: 14px; }
 }
 .badge[hidden] { display: none; }
 
-.footer-bottom .payicons { flex: 1 1 auto; }
+.footer .footer-bottom .payicons { display: flex; flex-wrap: wrap; flex: 0 1 auto; }
 .footer-bottom p { flex: 0 1 auto; }
