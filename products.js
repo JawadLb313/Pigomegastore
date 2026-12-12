@@ -64,7 +64,7 @@ const ds = (id, colorEn, colorAr, tint, price, stock, extra = {}) => ({
   description: dsDesc(colorEn, colorAr),
   price, condition: 'new', edition: NEW, stock,
   specs: dsSpecs(colorEn, colorAr),
-  image: null, icon: 'controller', tint, featured: false, ...extra,
+  image: `assets/photos/p/${id}.jpg`, icon: 'controller', tint, featured: false, ...extra,
 });
 
 export const products = [
@@ -85,7 +85,7 @@ export const products = [
       s('In the box', 'في العلبة', 'Console + 1 DualSense', 'الجهاز + يد DualSense واحدة'),
       s('Warranty', 'الكفالة', '1 year', 'سنة واحدة'),
     ],
-    image: null, icon: 'console', tint: '#dfe6ff', featured: true,
+    image: 'assets/photos/p/ps5-slim-disc.jpg', icon: 'console', tint: '#dfe6ff', featured: true,
   },
   {
     id: 'nintendo-switch-2', slug: 'nintendo-switch-2', category: 'gaming',
@@ -98,7 +98,7 @@ export const products = [
       s('Storage', 'التخزين', '256GB', '256GB'),
       s('Controllers', 'وحدات التحكم', 'Joy-Con 2 (magnetic)', 'Joy-Con 2 (مغناطيسية)'),
     ],
-    image: null, icon: 'handheld', tint: '#ff3b4f', featured: true,
+    image: 'assets/photos/p/nintendo-switch-2.jpg', icon: 'handheld', tint: '#ff3b4f', featured: true,
   },
   {
     id: 'logitech-g923', slug: 'logitech-g923', category: 'gaming',
@@ -111,7 +111,7 @@ export const products = [
       s('Rotation', 'زاوية الدوران', '900°', '900°'),
       s('Pedals', 'الدواسات', '3-pedal set', 'طقم من ٣ دواسات'),
     ],
-    image: null, icon: 'wheel', tint: '#ff8a3d', featured: false,
+    image: 'assets/photos/p/logitech-g923.jpg', icon: 'wheel', tint: '#ff8a3d', featured: false,
   },
   {
     id: 'playstation-vr2', slug: 'playstation-vr2', category: 'gaming',
@@ -124,7 +124,7 @@ export const products = [
       s('Tracking', 'التتبّع', 'Eye + inside-out', 'تتبّع العين + تتبّع داخلي'),
       s('Compatibility', 'التوافق', 'PS5 / PC (adapter)', 'PS5 / كمبيوتر (مع محوّل)'),
     ],
-    image: null, icon: 'vr', tint: '#8fb4ff', featured: true, spotlight: true,
+    image: 'assets/photos/p/playstation-vr2.jpg', icon: 'vr', tint: '#8fb4ff', featured: true, spotlight: true,
   },
   {
     id: 'pulse-elite', slug: 'pulse-elite', category: 'gaming',
@@ -137,7 +137,7 @@ export const products = [
       s('Battery', 'البطارية', 'Up to 30 h', 'حتى ٣٠ ساعة'),
       s('Mic', 'الميكروفون', 'Retractable, noise-rejecting', 'قابل للسحب، يعزل الضجيج'),
     ],
-    image: null, icon: 'headset', tint: '#c9d3ff', featured: false,
+    image: 'assets/photos/p/pulse-elite.jpg', icon: 'headset', tint: '#c9d3ff', featured: false,
   },
   {
     id: 'mechanical-rgb-keyboard-tkl', slug: 'mechanical-rgb-keyboard-tkl', category: 'pc',
@@ -150,7 +150,7 @@ export const products = [
       s('Lighting', 'الإضاءة', 'Per-key RGB', 'RGB لكل مفتاح'),
       s('Connection', 'الاتصال', 'USB-C, detachable', 'USB-C قابل للفصل'),
     ],
-    image: null, icon: 'keyboard', tint: '#a26bff', featured: true,
+    image: 'assets/photos/p/mechanical-rgb-keyboard-tkl.jpg', icon: 'keyboard', tint: '#a26bff', featured: true,
   },
   {
     id: 'pro-wireless-mouse', slug: 'pro-wireless-mouse', category: 'pc',
@@ -163,7 +163,7 @@ export const products = [
       s('Wireless', 'اللاسلكي', '2.4GHz + Bluetooth', '2.4GHz + بلوتوث'),
       s('Battery', 'البطارية', 'Up to 90 h', 'حتى ٩٠ ساعة'),
     ],
-    image: null, icon: 'mouse', tint: '#3ddcff', featured: false,
+    image: 'assets/photos/p/pro-wireless-mouse.jpg', icon: 'mouse', tint: '#3ddcff', featured: false,
   },
   {
     id: 'atx-glass-case-argb', slug: 'atx-glass-case-argb', category: 'pc',
@@ -176,7 +176,7 @@ export const products = [
       s('Radiator', 'المبرّد', 'Up to 360mm', 'حتى 360mm'),
       s('GPU clearance', 'مساحة كرت الشاشة', 'Up to 400mm', 'حتى 400mm'),
     ],
-    image: null, icon: 'pccase', tint: '#e3051b', featured: false,
+    image: 'assets/photos/p/atx-glass-case-argb.jpg', icon: 'pccase', tint: '#e3051b', featured: false,
   },
   {
     id: 'aio-cooler-360-argb', slug: 'aio-cooler-360-argb', category: 'pc',
@@ -189,7 +189,7 @@ export const products = [
       s('Sockets', 'المقابس', 'LGA1700/1851, AM4/AM5', 'LGA1700/1851، AM4/AM5'),
       s('Warranty', 'الكفالة', '2 years', 'سنتان'),
     ],
-    image: null, icon: 'cooler', tint: '#36e0c8', featured: false,
+    image: 'assets/photos/p/aio-cooler-360-argb.jpg', icon: 'cooler', tint: '#36e0c8', featured: false,
   },
   {
     id: 'gaming-laptop-rtx4060', slug: 'gaming-laptop-rtx4060', category: 'laptops',
@@ -203,7 +203,7 @@ export const products = [
       s('Storage', 'التخزين', '1TB NVMe SSD', '1TB NVMe SSD'),
       s('Processor', 'المعالج', 'Intel Core i7 (14th gen)', 'Intel Core i7 (الجيل ١٤)'),
     ],
-    image: null, icon: 'laptop', tint: '#6f8bff', featured: true,
+    image: 'assets/photos/p/gaming-laptop-rtx4060.jpg', icon: 'laptop', tint: '#6f8bff', featured: true,
   },
   {
     id: 'iphone-17-pro-max-256', slug: 'iphone-17-pro-max-256', category: 'phones',
@@ -217,7 +217,7 @@ export const products = [
       s('Camera', 'الكاميرا', '48MP triple system', 'نظام ثلاثي 48MP'),
       s('Warranty', 'الكفالة', '1 year', 'سنة واحدة'),
     ],
-    image: null, icon: 'phone', tint: '#ff9a4d', featured: true,
+    image: 'assets/photos/p/iphone-17-pro-max-256.jpg', icon: 'phone', tint: '#ff9a4d', featured: true,
   },
   {
     id: 'galaxy-s25-ultra-256', slug: 'galaxy-s25-ultra-256', category: 'phones',
@@ -230,7 +230,7 @@ export const products = [
       s('Camera', 'الكاميرا', '200MP main, 5× zoom', 'رئيسية 200MP، تقريب ٥×'),
       s('Extras', 'إضافات', 'Built-in S Pen', 'قلم S Pen مدمج'),
     ],
-    image: null, icon: 'phone', tint: '#9aa9c9', featured: false,
+    image: 'assets/photos/p/galaxy-s25-ultra-256.jpg', icon: 'phone', tint: '#9aa9c9', featured: false,
   },
   {
     id: 'gan-charger-65w', slug: 'gan-charger-65w', category: 'accessories',
@@ -243,7 +243,7 @@ export const products = [
       s('Standards', 'المعايير', 'PD 3.0 / PPS / QC', 'PD 3.0 / PPS / QC'),
       s('Plug', 'القابس', 'EU 2-pin', 'أوروبي بطرفين'),
     ],
-    image: null, icon: 'charger', tint: '#ffffff', featured: false,
+    image: 'assets/photos/p/gan-charger-65w.jpg', icon: 'charger', tint: '#ffffff', featured: false,
   },
   {
     id: 'magsafe-clear-case', slug: 'magsafe-clear-case', category: 'accessories',
@@ -255,7 +255,7 @@ export const products = [
       s('Magnet', 'المغناطيس', 'MagSafe-compatible ring', 'حلقة متوافقة مع MagSafe'),
       s('Material', 'المادة', 'Anti-yellow TPU + PC', 'TPU + PC مقاوم للاصفرار'),
     ],
-    image: null, icon: 'phonecase', tint: '#bfe9ff', featured: false,
+    image: 'assets/photos/p/magsafe-clear-case.jpg', icon: 'phonecase', tint: '#bfe9ff', featured: false,
   },
   {
     id: 'iphone-15-pro-128-refurb', slug: 'iphone-15-pro-128-refurb', category: 'refurbished',
@@ -269,7 +269,7 @@ export const products = [
       s('Checks', 'الفحص', '60-point inspection', 'فحص من ٦٠ نقطة'),
       s('Warranty', 'الكفالة', '6 months in-store', '٦ أشهر من المحل'),
     ],
-    image: null, icon: 'refurb', tint: '#e3051b', featured: false,
+    image: 'assets/photos/p/iphone-15-pro-128-refurb.jpg', icon: 'refurb', tint: '#e3051b', featured: false,
   },
 ];
 
