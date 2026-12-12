@@ -13,7 +13,7 @@ const S = {
     s1Sub: 'Send or receive funds in minutes, shop original gaming gear and smartphones, or get expert device repairs under one roof.',
     s1Cta1: 'Send / Receive Money',
     s1Cta2: 'Shop Tech & Gaming',
-    s1Cta3: 'WhatsApp Us: ' + WA_DISPLAY,
+    s1Cta3: 'WhatsApp Us:',
     s2Eyebrow: 'New drop · 100% Original',
     s2Title: 'Original PS5 <em>DualSense</em> Controllers &amp; VR, on the wall now.',
     s2Sub: 'Every colourway sealed and 100% original, plus PlayStation VR2 and pro gaming headsets. Feel it in-store, take it home the same day.',
@@ -29,7 +29,7 @@ const S = {
     dots: ['All-in-one hub', 'DualSense drop', 'Repair center'],
     slidesLabel: 'Featured highlights',
     slideOf: 'Slide {n} of 3',
-    meta1: 'Google Maps', meta2: 'Open daily', meta2v: '8 AM – 1 AM', meta3: 'Original products',
+    meta1: 'Google Maps', meta2: 'Open daily', meta3: 'Original products',
     altStore: 'Pigo Megastore storefront at night in Sidon',
     altWall: 'Wall of PS5 DualSense controllers, consoles and racing wheels',
     altShelf: 'Gaming keyboards and mice on lit shelves',
@@ -59,6 +59,7 @@ const S = {
     shopAll: 'Shop all products',
     shopAllSub: 'Browse the full catalogue',
     items: '{n} items',
+    item: '1 item',
     // spotlight
     spKicker: 'Spotlight · PS5 & VR',
     spTitle: 'Original PS5 <em>DualSense</em> Controllers',
@@ -103,7 +104,7 @@ const S = {
     s1Sub: 'أرسل واستلم حوالاتك خلال دقائق، تسوّق أحدث أجهزة الألعاب والهواتف الأصلية، أو أصلح جهازك باحترافية في مكان واحد.',
     s1Cta1: 'أرسل / استلم حوالة',
     s1Cta2: 'تسوّق التكنولوجيا والألعاب',
-    s1Cta3: 'تواصل معنا عبر واتساب: ' + WA_DISPLAY,
+    s1Cta3: 'تواصل معنا عبر واتساب:',
     s2Eyebrow: 'وصل حديثاً · أصلي ١٠٠٪',
     s2Title: 'يد تحكم <em>DualSense</em> الأصلية لـ PS5 ونظارات الواقع الافتراضي، متوفرة الآن.',
     s2Sub: 'جميع الألوان مختومة وأصلية ١٠٠٪، إلى جانب PlayStation VR2 وسماعات ألعاب احترافية. جرّبها في المتجر واستلمها في اليوم نفسه.',
@@ -119,7 +120,7 @@ const S = {
     dots: ['وجهتك المتكاملة', 'يد DualSense الأصلية', 'مركز الصيانة'],
     slidesLabel: 'أبرز العروض',
     slideOf: 'الشريحة {n} من 3',
-    meta1: 'خرائط جوجل', meta2: 'مفتوح يومياً', meta2v: '8 ص – 1 ل', meta3: 'منتجات أصلية',
+    meta1: 'خرائط جوجل', meta2: 'مفتوح يومياً', meta3: 'منتجات أصلية',
     altStore: 'واجهة متجر بيغو ميغاستور ليلاً في صيدا',
     altWall: 'جدار من أذرع تحكم DualSense وأجهزة الألعاب ومقاود السباق',
     altShelf: 'لوحات مفاتيح وفأرات ألعاب على رفوف مضاءة',
@@ -146,6 +147,7 @@ const S = {
     shopAll: 'تسوّق جميع المنتجات',
     shopAllSub: 'تصفّح الكتالوج الكامل',
     items: '{n} منتج',
+    item: 'منتج واحد',
     spKicker: 'تحت الضوء · PS5 والواقع الافتراضي',
     spTitle: 'يد تحكم <em>DualSense</em> الأصلية لـ PS5',
     spSub: 'مباشرة من جدار الألعاب لدينا: أذرع تحكم مختومة وأصلية ١٠٠٪ بكل الألوان، ومعدات VR لتجربة كاملة.',
@@ -200,7 +202,7 @@ function heroHTML() {
     { eb: 's1Eyebrow', title: 's1Title', sub: 's1Sub', ctas: `
         <a class="btn btn-red" href="#/transfer">${icon('transfer')}<span>${esc(L(S, 's1Cta1'))}</span></a>
         <a class="btn btn-ghost" href="#/category/all"><span>${esc(L(S, 's1Cta2'))}</span>${icon('arrow')}</a>
-        <a class="btn btn-wa" href="${waLink(t('wa.default'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's1Cta3'))}</span></a>` },
+        <a class="btn btn-wa" href="${waLink(t('wa.default'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's1Cta3'))} <span dir="ltr">${WA_DISPLAY}</span></span></a>` },
     { eb: 's2Eyebrow', title: 's2Title', sub: 's2Sub', ctas: `
         <a class="btn btn-red" href="#/category/gaming">${icon('controller')}<span>${esc(L(S, 's2Cta1'))}</span></a>
         <a class="btn btn-wa" href="${waLink(L(S, 's2Wa'))}" target="_blank" rel="noopener">${icon('whatsapp')}<span>${esc(L(S, 's2Cta2'))}</span></a>` },
@@ -227,7 +229,7 @@ function heroHTML() {
         </div>
         <div class="hero-meta">
           <div><strong>5.0 <span class="star-ico">${icon('star')}</span></strong>${esc(L(S, 'meta1'))}</div>
-          <div><strong dir="ltr">8 AM – 1 AM</strong>${esc(L(S, 'meta2'))}</div>
+          <div><strong>${getLang() === 'ar' ? '٨ص – ١ فجراً' : '8 AM – 1 AM'}</strong>${esc(L(S, 'meta2'))}</div>
           <div><strong>100%</strong>${esc(L(S, 'meta3'))}</div>
         </div>
       </div>
@@ -296,6 +298,7 @@ function transferHTML() {
             ${L(S, 'also').map((a, i) => `<li class="chip">${icon(alsoIcons[i])}<span>${esc(a)}</span></li>`).join('')}
           </ul>
           <p class="tx-note">${esc(L(S, 'alsoNote'))}</p>
+          <span class="tx-mark" aria-hidden="true">${icon('transfer')}</span>
           <div class="tx-ticker" aria-hidden="true"><span>USD</span><span>EUR</span><span>GBP</span><span>LBP</span></div>
         </div>
         <div class="tx-bring glass" data-reveal>
@@ -315,7 +318,7 @@ function categoriesHTML() {
   const cats = categories.filter((c) => c.slug !== 'all');
   const tile = (c) => {
     const n = productsIn(c.slug).length;
-    const count = n ? `<span class="cat-count">${esc(fill(L(S, 'items'), { n }))}</span>` : '';
+    const count = n ? `<span class="cat-count">${esc(n === 1 ? L(S, 'item') : fill(L(S, 'items'), { n }))}</span>` : '';
     const body = `
       <div class="cat-body">
         ${count}

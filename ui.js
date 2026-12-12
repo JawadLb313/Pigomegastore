@@ -118,7 +118,7 @@ export function productTile(p, size = 'card', variant = 0) {
 }
 
 export function fulfillmentBadges(p, compact = false) {
-  const q = p ? (getLang() === 'ar' ? `مرحباً، هل ${tr(p.name)} متوفر؟` : `Hi, is ${tr(p.name)} available?`) : t('wa.default');
+  const q = p ? (getLang() === 'ar' ? `مرحباً، هل المنتج ${tr(p.name)} متوفر؟` : `Hi, is ${tr(p.name)} available?`) : t('wa.default');
   return `<ul class="fbadges${compact ? ' fbadges--compact' : ''}">
     <li>${icon('store')}<span>${t('common.pickup')}</span></li>
     <li>${icon('truck')}<span>${t('common.delivery')}</span></li>

@@ -29,7 +29,7 @@ html[dir="rtl"] .hero {
 }
 @keyframes floor { to { background-position: 0 64px; } }
 .hero-led { position: absolute; height: 2px; z-index: -1; border-radius: 2px; filter: drop-shadow(0 0 6px currentColor); }
-.hero-led.l1 { top: 18%; inset-inline-start: -10%; width: 45%; color: var(--led); background: linear-gradient(90deg, transparent, var(--led), transparent); animation: sweep 7s var(--ease) infinite; }
+.hero-led.l1 { top: 3.5%; inset-inline-start: -10%; width: 45%; color: var(--led); background: linear-gradient(90deg, transparent, var(--led), transparent); animation: sweep 7s var(--ease) infinite; }
 .hero-led.l2 { top: 72%; inset-inline-end: -10%; width: 40%; color: var(--red); background: linear-gradient(90deg, transparent, var(--red-hot), transparent); animation: sweep 9s var(--ease) infinite reverse; }
 @keyframes sweep { 0%, 100% { transform: translateX(-12%); opacity: 0.35; } 50% { transform: translateX(12%); opacity: 1; } }
 
@@ -183,11 +183,15 @@ html[lang="ar"] .partner-tag { letter-spacing: 0; font-size: 13px; }
 
 .tx-bottom { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.1rem; margin-top: 1.1rem; }
 .tx-also, .tx-bring { padding: 1.6rem 1.5rem; position: relative; overflow: hidden; }
+.tx-also { display: flex; flex-direction: column; }
+.tx-also .tx-ticker { margin-top: auto; padding-top: 1.3rem; }
+.tx-mark { position: absolute; inset-inline-end: -28px; bottom: -34px; width: 190px; height: 190px; color: rgba(227,5,27,.09); pointer-events: none; }
+.tx-mark svg { width: 100%; height: 100%; stroke-width: 1; }
 .tx-chips { list-style: none; margin: 0; padding: 0; }
 .tx-chips .chip { cursor: default; }
 .tx-chips .chip svg { color: var(--red); }
 .tx-note { color: var(--muted); font-size: 14px; margin: 1.1rem 0 0; max-width: 40ch; }
-.tx-ticker { display: flex; gap: .4rem; margin-top: 1.3rem; flex-wrap: wrap; direction: ltr; justify-content: flex-start; }
+.tx-ticker { display: flex; gap: .4rem; flex-wrap: wrap; direction: ltr; justify-content: flex-start; }
 html[dir="rtl"] .tx-ticker { justify-content: flex-end; }
 .tx-ticker span { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #ffb627; text-shadow: 0 0 8px rgba(255,182,39,.6); padding: .3rem .55rem; border-radius: 6px; background: #000; border: 1px solid #22252c; font-family: var(--font); }
 .tx-ticker span:nth-child(2) { color: #4fc3ff; text-shadow: 0 0 8px rgba(79,195,255,.6); }
@@ -236,10 +240,15 @@ html[dir="rtl"] .cat:hover .cat-go svg { transform: scaleX(-1) translateX(4px); 
 .cat--laptops .cat-ico { background: radial-gradient(circle at 50% 40%, rgba(143,180,255,.25), transparent 70%); }
 .cat--laptops .cat-ico svg { filter: drop-shadow(0 0 14px rgba(143,180,255,.8)); }
 /* bento placement (desktop) */
-.cat--gaming { grid-column: span 2; grid-row: span 2; }
+.bento { grid-template-areas: "gaming gaming phones accessories" "gaming gaming laptops accessories" "pc pc refurbished all"; }
+.cat--gaming { grid-area: gaming; }
 .cat--gaming h3 { font-size: 1.7rem; }
-.cat--accessories { grid-row: span 2; }
-.cat--pc { grid-column: span 2; }
+.cat--phones { grid-area: phones; }
+.cat--laptops { grid-area: laptops; }
+.cat--accessories { grid-area: accessories; }
+.cat--pc { grid-area: pc; }
+.cat--refurbished { grid-area: refurbished; }
+.cat--all { grid-area: all; }
 .cat--all {
   background: linear-gradient(160deg, #e3051b, #8f0211); border-color: rgba(255,80,96,.5); justify-content: space-between;
   box-shadow: 0 20px 50px -20px rgba(227,5,27,.6);
@@ -329,7 +338,8 @@ html[dir="rtl"] .eco { background: linear-gradient(270deg, rgba(61,220,132,.10),
 .rating-link { display: inline-flex; align-items: center; gap: .35rem; font-size: 13.5px; color: var(--muted); font-weight: 600; }
 .rating-link svg { width: 15px; height: 15px; }
 .rating-link:hover { color: #fff; }
-.vfacts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.vfacts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.vfacts > div:first-child { grid-column: 1 / -1; }
 .vfacts > div { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; row-gap: .1rem; align-items: start; padding: .9rem 1rem; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.02); }
 .vfacts svg { grid-row: span 2; width: 20px; height: 20px; color: var(--red); margin-top: 2px; }
 .vfacts dt { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -355,19 +365,18 @@ html[dir="rtl"] .vfacts dd[dir="ltr"] { text-align: end; }
   .partner-tag { display: none; }
   .partner-word { margin: 0; }
   .tx-bottom { grid-template-columns: 1fr; }
-  .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px; }
-  .cat--gaming { grid-column: 1 / -1; grid-row: span 2; }
-  .cat--pc { grid-column: 1 / -1; }
+  .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 220px;
+    grid-template-areas: "gaming gaming" "gaming gaming" "phones accessories" "laptops accessories" "pc pc" "refurbished all"; }
   .spot-top { grid-template-columns: 1fr; }
   .spot-top .frame { margin-inline: auto; width: 100%; }
   .spot-grid { grid-template-columns: repeat(2, 1fr); }
   .rp-grid { grid-template-columns: 1fr; }
   .visit-grid { grid-template-columns: 1fr; }
   .visit-photo { width: 100%; margin-inline: auto; aspect-ratio: 4 / 3; }
-  .vfacts { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .hero { min-height: 0; }
+  .hero-led.l1 { display: none; }
   .hero > .container { padding-block: 1.8rem .5rem; }
   .hero .hero-title { font-size: 2.05rem; }
   html[lang="ar"] .hero .hero-title { font-size: 1.85rem; }
@@ -381,6 +390,8 @@ html[dir="rtl"] .vfacts dd[dir="ltr"] { text-align: end; }
   .pc-a { width: 160px; height: 168px; bottom: 10px; inset-inline-start: 0; }
   .pc-b { width: 200px; height: 100px; bottom: -6px; inset-inline-end: -4px; }
   .pc-c { width: 84px; height: 131px; inset-inline-end: 6px; }
+  .photo-card .tag { font-size: 9.5px; letter-spacing: .1em; padding: .3rem .45rem; inset-inline-start: 8px; bottom: 8px; white-space: nowrap; }
+  html[lang="ar"] .photo-card .tag { font-size: 11px; }
   .hero-slides .container { gap: .8rem; }
   .slide-dot { font-size: 10.5px; letter-spacing: .08em; }
   html[lang="ar"] .slide-dot { font-size: 12px; }
@@ -398,11 +409,10 @@ html[dir="rtl"] .vfacts dd[dir="ltr"] { text-align: end; }
   .cat--gaming h3 { font-size: 1.35rem; }
   .cat p { font-size: 12.5px; }
   .cat--icon p, .cat--accessories p { display: none; }
-  .cat--gaming { grid-row: span 1; }
+  .bento { grid-template-areas: "gaming gaming" "phones accessories" "laptops accessories" "pc pc" "refurbished all"; }
   .cat-ico { width: 64px; height: 64px; top: .8rem; inset-inline-end: .8rem; }
   .cat-ico svg { width: 38px; height: 38px; }
   .cat-go { margin-top: .5rem; font-size: 12.5px; }
-  .cat--all { grid-column: 1 / -1; }
   .spot-grid { gap: .7rem; }
   .rflow { padding: 1.2rem 1rem; }
   .rstep .chip { padding: .55rem .8rem; font-size: 13.5px; }
@@ -412,6 +422,7 @@ html[dir="rtl"] .vfacts dd[dir="ltr"] { text-align: end; }
   .eco .btn { margin-inline-start: 0; }
   .rating-num strong { font-size: 2.8rem; }
   .vblocks { grid-template-columns: 1fr; }
+  .vfacts { grid-template-columns: 1fr; }
   .visit-ctas .btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

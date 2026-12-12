@@ -310,3 +310,5 @@ html[lang="ar"] .pd-h { letter-spacing: 0; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) {
   .shop-ring { animation: none; }
 }
+/* RTL: keep the select chevron pointing down (mirror the two triangle halves) */
+html[dir="rtl"] .shop-sort { background-position: 13px 50%, 18px 50%; }
