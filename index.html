@@ -25,6 +25,46 @@
   </script>
 </head>
 <body>
+  <!-- Power-on intro: plays on every full page load (about 2.3 s), click or any key skips it. -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-panel intro-top"></div>
+    <div class="intro-panel intro-bot"></div>
+    <div class="intro-grid"></div>
+    <div class="intro-seam"></div>
+    <div class="intro-core">
+      <span class="intro-shock"></span><span class="intro-shock s2"></span>
+      <svg class="intro-logo" viewBox="0 0 152 92">
+        <text class="il-pig" x="1" y="62" font-family="Nunito, Sora, sans-serif" font-weight="900" font-size="72" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#fff" direction="ltr">pig</text>
+        <g stroke="#E3051B" stroke-width="10" stroke-linecap="round" fill="none">
+          <path class="il-arc" pathLength="100" d="M137.75 32.94 A13.5 13.5 0 1 1 122.25 32.94"/>
+          <line class="il-bar" pathLength="100" x1="130" y1="18" x2="130" y2="42"/>
+        </g>
+        <text class="il-mega" x="38" y="88" font-family="Nunito, Sora, sans-serif" font-weight="800" font-size="21" textLength="111" lengthAdjust="spacingAndGlyphs" fill="#fff" direction="ltr">megastore</text>
+      </svg>
+      <div class="intro-load"><i></i></div>
+      <p class="intro-txt"></p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var d = document.documentElement, el = document.getElementById('intro');
+      var rm = false; try { rm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      window.__pigoIntro = !rm;
+      if (rm) { el.parentNode.removeChild(el); return; }
+      el.querySelector('.intro-txt').textContent = d.lang === 'ar' ? 'جارٍ التشغيل' : 'Powering on';
+      d.classList.add('intro-play');
+      var done = false, t = setTimeout(out, 2300);
+      function out() {
+        if (done) return; done = true; clearTimeout(t);
+        window.__pigoIntro = false;
+        d.classList.remove('intro-play'); el.classList.add('is-out');
+        window.dispatchEvent(new Event('pigo:intro'));
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+      }
+      el.addEventListener('click', out);
+      window.addEventListener('keydown', out, { once: true });
+    })();
+  </script>
   <a class="sr-only" href="#app">Skip to content</a>
   <div id="shell-top"></div>
   <main id="app" tabindex="-1" aria-live="polite"></main>

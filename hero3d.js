@@ -108,9 +108,9 @@ export function mountHero3D(host) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const s = w < 640 ? 0.78 : 1;
-    emblem.scale.setScalar(s); trails.scale.setScalar(s);
+    base = w < 640 ? 0.78 : 1;
   };
+  let base = 1;
   const ro = new ResizeObserver(resize); ro.observe(host);
   resize();
 
@@ -118,22 +118,31 @@ export function mountHero3D(host) {
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }); io.observe(host);
 
   const clock = new THREE.Clock();
+  // Power-on: the emblem spins up from nothing once the intro hands over (or at once without it).
+  let bootAt = reduce ? -100 : null;
+  const boot = () => { bootAt = clock.getElapsedTime(); };
+  if (!reduce) { if (window.__pigoIntro) addEventListener('pigo:intro', boot, { once: true }); else boot(); }
   const render = () => {
     const t = clock.getElapsedTime();
+    const b = bootAt === null ? 0 : Math.min(1, (t - bootAt) / 1.6);
+    const eb = b === 0 ? 0.001 : 1 + 2.4 * (b - 1) ** 3 + 1.4 * (b - 1) ** 2;
+    const spin = (1 - (1 - (1 - b) ** 3)) * Math.PI * 2.5;
+    emblem.scale.setScalar(base * eb); trails.scale.setScalar(base * Math.max(0.001, 1 - (1 - b) ** 2));
     cur.x += (target.x - cur.x) * 0.05;
     cur.y += (target.y - cur.y) * 0.05;
-    emblem.rotation.y = Math.sin(t * 0.5) * 0.35 + cur.x * 0.45;
+    emblem.rotation.y = Math.sin(t * 0.5) * 0.35 + cur.x * 0.45 + spin;
     emblem.rotation.x = Math.cos(t * 0.4) * 0.12 + cur.y * 0.3;
     emblem.position.y = Math.sin(t * 1.1) * 0.12;
     trails.children.forEach((m) => { m.rotation.z += m.userData.speed * 0.016; });
     trails.rotation.y = cur.x * 0.25;
     particles.rotation.y = t * 0.02 + cur.x * 0.08;
-    halo.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2;
+    halo.material.opacity = (0.75 + Math.sin(t * 2.2) * 0.2) * b + (b > 0 && b < 0.35 ? (0.35 - b) * 2.6 : 0);
     renderer.render(scene, camera);
   };
   const destroy = () => {
     renderer.setAnimationLoop(null);
     removeEventListener('pointermove', onMove);
+    removeEventListener('pigo:intro', boot);
     ro.disconnect(); io.disconnect();
     scene.traverse((o) => { o.geometry?.dispose?.(); if (o.material) [].concat(o.material).forEach((m) => { m.map?.dispose?.(); m.dispose?.(); }); });
     pmrem.dispose(); renderer.dispose();

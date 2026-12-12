@@ -33,6 +33,7 @@ const S = {
     altStore: 'Pigo Megastore storefront at night in Sidon',
     altWall: 'Wall of PS5 DualSense controllers, consoles and racing wheels',
     altShelf: 'Gaming keyboards and mice on lit shelves',
+    altCases: 'RGB gaming PC cases on display',
     tagStore: 'Sidon storefront', tagWall: 'Gaming wall',
     // services
     servicesLabel: 'Our services',
@@ -124,6 +125,7 @@ const S = {
     altStore: 'واجهة متجر بيغو ميغاستور ليلاً في صيدا',
     altWall: 'جدار من أذرع تحكم DualSense وأجهزة الألعاب ومقاود السباق',
     altShelf: 'لوحات مفاتيح وفأرات ألعاب على رفوف مضاءة',
+    altCases: 'صناديق كمبيوتر ألعاب بإضاءة RGB معروضة',
     tagStore: 'فرعنا في صيدا', tagWall: 'جدار الألعاب',
     servicesLabel: 'خدماتنا',
     svc: ['الهواتف', 'الصيانة', 'اللابتوب', 'الألعاب', 'العملات الرقمية', 'تحويل الأموال'],
@@ -236,9 +238,10 @@ function heroHTML() {
       <div class="stage" aria-hidden="false">
         <div class="stage-3d" id="hero3d" aria-hidden="true"></div>
         <div class="stage-cards">
-          <figure class="photo-card pc-c" data-depth="0.6"><img src="assets/shelf-peripherals.jpg" alt="${esc(L(S, 'altShelf'))}" width="898" height="1400" decoding="async" /></figure>
-          <figure class="photo-card pc-a" data-depth="1"><img src="assets/storefront.jpg" alt="${esc(L(S, 'altStore'))}" width="1336" height="1400" fetchpriority="high" /><span class="tag">${esc(L(S, 'tagStore'))}</span></figure>
-          <figure class="photo-card pc-b" data-depth="1.6"><img src="assets/gaming-wall.jpg" alt="${esc(L(S, 'altWall'))}" width="1337" height="665" /><span class="tag">${esc(L(S, 'tagWall'))}</span></figure>
+          <figure class="photo-card pc-a"><img src="assets/storefront.jpg" alt="${esc(L(S, 'altStore'))}" width="1336" height="1400" fetchpriority="high" /><span class="tag">${esc(L(S, 'tagStore'))}</span></figure>
+          <figure class="photo-card pc-b"><img src="assets/gaming-wall.jpg" alt="${esc(L(S, 'altWall'))}" width="1337" height="665" /><span class="tag">${esc(L(S, 'tagWall'))}</span></figure>
+          <figure class="photo-card pc-c"><img src="assets/shelf-peripherals.jpg" alt="${esc(L(S, 'altShelf'))}" width="898" height="1400" decoding="async" /></figure>
+          <figure class="photo-card pc-d"><img src="assets/pc-cases.jpg" alt="${esc(L(S, 'altCases'))}" width="1400" height="898" decoding="async" /></figure>
         </div>
       </div>
     </div>
@@ -493,8 +496,10 @@ export default {
     const offs = [];
     const on = (el, ev, fn, opt) => { if (!el) return; el.addEventListener(ev, fn, opt); offs.push(() => el.removeEventListener(ev, fn, opt)); };
 
-    // --- 3D emblem
-    const h3d = mountHero3D(document.getElementById('hero3d'));
+    // --- 3D emblem: built once the intro hands over, so its set-up never stutters the intro
+    let h3d = null, alive = true;
+    const mount3d = () => { if (alive && !h3d) h3d = mountHero3D(document.getElementById('hero3d')); };
+    if (window.__pigoIntro) on(window, 'pigo:intro', mount3d, { once: true }); else mount3d();
 
     // --- Hero carousel
     const hero = root.querySelector('.hero');
@@ -544,30 +549,70 @@ export default {
     on(hero, 'focusin', () => hero.classList.add('p-focus'));
     on(hero, 'focusout', (e) => { if (!hero.contains(e.relatedTarget)) hero.classList.remove('p-focus'); });
 
-    // --- Photo-card parallax (persistent across slides)
+    // --- Photo cards orbit the 3D power emblem. They pass in front of it (above the canvas)
+    // and behind it (below the canvas), and burst out of the emblem when it powers on.
+    const stage = root.querySelector('.stage');
+    const h3dEl = root.querySelector('#hero3d');
     const cards = [...root.querySelectorAll('.stage-cards .photo-card')];
+    const TAU = Math.PI * 2;
     let raf = 0, heroOn = true, tx = 0, ty = 0, cx = 0, cy = 0;
+    let geo = { ox: 0, oy: 0, rx: 0, ry: 0 };
+    const measure = () => {
+      const w = stage.clientWidth;
+      const rx = Math.min(w * (w < 560 ? 0.4 : 0.44), 270);
+      geo = { ox: h3dEl.offsetLeft + h3dEl.offsetWidth / 2, oy: h3dEl.offsetTop + h3dEl.offsetHeight / 2, rx, ry: rx * 0.36 };
+    };
+    measure();
+    const ro = new ResizeObserver(() => { measure(); if (reduce) place(0, 1); });
+    ro.observe(stage);
+    const easeOutBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+    let bootAt = null;
+    const boot = () => { bootAt = performance.now(); };
+    if (window.__pigoIntro) on(window, 'pigo:intro', boot, { once: true }); else boot();
+    function place(tm, k) {
+      const rtl = document.documentElement.dir === 'rtl';
+      const dir = rtl ? -1 : 1;
+      const spin = (1 - Math.min(1, k)) * Math.PI * 1.2; // sweep-in on power-on
+      const base = dir * (tm / 28 * TAU + spin) + 0.35;
+      const tilt = -0.17 * dir + cx * 0.18;
+      const ox = geo.ox + cx * 16, oy = geo.oy + cy * 12;
+      const rx = geo.rx * k, ry = geo.ry * k * (1 + cy * 0.35);
+      cards.forEach((c, i) => {
+        const th = base + i * TAU / cards.length;
+        const x = rx * Math.cos(th), y = ry * Math.sin(th);
+        const z = Math.sin(th); // +1 nearest, -1 farthest
+        const n = (z + 1) / 2;
+        const X = ox + x * Math.cos(tilt) - y * Math.sin(tilt);
+        const Y = oy + x * Math.sin(tilt) + y * Math.cos(tilt) + Math.sin(tm * 1.3 + i * 1.7) * 5;
+        const sc = (0.64 + 0.36 * n) * (0.35 + 0.65 * Math.min(1, k));
+        c.style.setProperty('--ox', `${X.toFixed(1)}px`);
+        c.style.setProperty('--oy', `${Y.toFixed(1)}px`);
+        c.style.setProperty('--s', sc.toFixed(3));
+        c.style.setProperty('--ry', `${(Math.cos(th) * 26 * dir + cx * 8).toFixed(1)}deg`);
+        c.style.setProperty('--rx', `${(-cy * 8 + 4).toFixed(1)}deg`);
+        c.style.setProperty('--o', (Math.min(1, k * 1.6) * (0.5 + 0.5 * n)).toFixed(3));
+        c.style.filter = n < 0.45 ? `blur(${((0.45 - n) * 4).toFixed(2)}px) brightness(${(0.65 + n * 0.7).toFixed(2)})` : '';
+        c.style.zIndex = z > 0 ? String(2 + Math.round(z * 10)) : String(-1 - Math.round(-z * 10));
+      });
+    }
     const io = new IntersectionObserver(([en]) => {
       heroOn = en.isIntersecting;
       hero.classList.toggle('p-off', !heroOn);
       if (heroOn && !raf && !reduce) raf = requestAnimationFrame(loop);
     });
     io.observe(hero);
+    const t0 = performance.now();
     function loop() {
       raf = 0;
       if (!heroOn) return;
       cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
-      const tm = performance.now() / 1000;
-      cards.forEach((c, i) => {
-        const d = +c.dataset.depth;
-        c.style.setProperty('--px', `${(cx * 30 * d).toFixed(2)}px`);
-        c.style.setProperty('--py', `${(cy * 22 * d + Math.sin(tm + i) * 6).toFixed(2)}px`);
-        c.style.setProperty('--pry', `${(cx * 10 * d).toFixed(2)}deg`);
-        c.style.setProperty('--prx', `${(-cy * 8 * d).toFixed(2)}deg`);
-      });
+      const now = performance.now();
+      const b = bootAt === null ? 0 : Math.min(1, (now - bootAt) / 1500);
+      place((now - t0) / 1000, b === 0 ? 0 : easeOutBack(b));
       raf = requestAnimationFrame(loop);
     }
-    if (!reduce) {
+    if (reduce) place(0, 1);
+    else {
       on(window, 'pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
       raf = requestAnimationFrame(loop);
     }
@@ -606,9 +651,9 @@ export default {
     sync();
 
     return () => {
-      h3d.destroy();
+      alive = false; h3d?.destroy();
       cancelAnimationFrame(raf); raf = 0; heroOn = false;
-      io.disconnect();
+      io.disconnect(); ro.disconnect();
       offs.forEach((off) => off());
     };
   },

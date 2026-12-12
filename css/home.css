@@ -66,13 +66,16 @@ html[dir="rtl"] .hero .hero-title em { background-image: linear-gradient(270deg,
 .stage { position: relative; height: 540px; perspective: 1200px; min-width: 0; }
 .stage-3d { position: absolute; inset-block: -10%; inset-inline-start: -10%; inset-inline-end: -20%; z-index: 1; }
 .stage-3d canvas { width: 100% !important; height: 100% !important; display: block; }
-.stage-cards { position: absolute; inset: 0; transform-style: preserve-3d; z-index: 2; pointer-events: none; }
+/* Cards orbit the emblem (positions driven by pages/home.js). No stacking context here, so each
+   card's z-index can drop it behind the 3D canvas (z 1) on the far side of the orbit. */
+.stage-cards { position: absolute; inset: 0; pointer-events: none; }
 .photo-card {
-  position: absolute; margin: 0; border-radius: var(--radius); overflow: hidden; background: #111;
+  position: absolute; left: 0; top: 0; margin: 0; border-radius: var(--radius); overflow: hidden; background: #111;
   border: 1px solid rgba(255,255,255,.14);
   box-shadow: var(--shadow), 0 0 0 1px rgba(0,0,0,.4), 0 0 40px -10px rgba(227,5,27,.35);
-  transform-style: preserve-3d; will-change: transform;
-  transform: var(--base) translate3d(var(--px, 0px), var(--py, 0px), 0) rotateY(var(--pry, 0deg)) rotateX(var(--prx, 0deg));
+  will-change: transform, opacity, filter;
+  transform: translate(var(--ox, 0px), var(--oy, 0px)) translate(-50%, -50%) perspective(900px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--s, 1));
+  opacity: var(--o, 0);
   transition: box-shadow .8s var(--ease), border-color .8s var(--ease);
 }
 .photo-card img { width: 100%; height: 100%; object-fit: cover; }
@@ -85,12 +88,10 @@ html[dir="rtl"] .hero .hero-title em { background-image: linear-gradient(270deg,
   background: rgba(0,0,0,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: .35rem .6rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.15);
 }
 html[lang="ar"] .photo-card .tag { letter-spacing: 0; font-size: 12.5px; }
-.pc-a { --base: translateZ(40px) rotateY(16deg) rotateX(4deg); width: 240px; height: 252px; inset-inline-start: -10px; bottom: 30px; }
-.pc-b { --base: translateZ(90px) rotateY(-14deg) rotateX(-3deg); width: 320px; height: 160px; inset-inline-end: -30px; bottom: -10px; }
-.pc-c { --base: translateZ(-60px) rotateY(-10deg); width: 128px; height: 200px; inset-inline-end: 0; top: 10px; opacity: .9; }
-html[dir="rtl"] .pc-a { --base: translateZ(40px) rotateY(-16deg) rotateX(4deg); }
-html[dir="rtl"] .pc-b { --base: translateZ(90px) rotateY(14deg) rotateX(-3deg); }
-html[dir="rtl"] .pc-c { --base: translateZ(-60px) rotateY(10deg); }
+.pc-a { width: 190px; height: 200px; }
+.pc-b { width: 236px; height: 118px; }
+.pc-c { width: 118px; height: 184px; }
+.pc-d { width: 200px; height: 128px; }
 /* the card that matches the current slide lights up */
 .hero[data-slide="0"] .pc-a, .hero[data-slide="1"] .pc-b, .hero[data-slide="2"] .pc-c {
   border-color: rgba(255, 60, 80, .55);
@@ -386,12 +387,14 @@ html[dir="rtl"] .vfacts dd[dir="ltr"] { text-align: end; }
   .hero-ctas .btn { width: 100%; }
   .hero-meta { gap: 1rem 1.6rem; margin-top: 1.6rem; }
   .hero-meta > div { min-width: 0; }
-  .stage { height: 340px; }
-  .pc-a { width: 160px; height: 168px; bottom: 10px; inset-inline-start: 0; }
-  .pc-b { width: 200px; height: 100px; bottom: -6px; inset-inline-end: -4px; }
-  .pc-c { width: 84px; height: 131px; inset-inline-end: 6px; }
-  .photo-card .tag { font-size: 9.5px; letter-spacing: .1em; padding: .3rem .45rem; inset-inline-start: 8px; bottom: 8px; white-space: nowrap; }
-  html[lang="ar"] .photo-card .tag { font-size: 11px; }
+  .stage { height: 300px; order: -1; margin-block: -1.2rem -.4rem; } /* the orbiting emblem leads on phones */
+  .pc-a { width: 118px; height: 124px; }
+  .pc-b { width: 150px; height: 75px; }
+  .pc-c { width: 76px; height: 118px; }
+  .pc-d { width: 126px; height: 81px; }
+  .photo-card { border-radius: 12px; }
+  .photo-card .tag { font-size: 8px; letter-spacing: .06em; padding: .25rem .4rem; inset-inline-start: 6px; bottom: 6px; white-space: nowrap; }
+  html[lang="ar"] .photo-card .tag { font-size: 10px; }
   .hero-slides .container { gap: .8rem; }
   .slide-dot { font-size: 10.5px; letter-spacing: .08em; }
   html[lang="ar"] .slide-dot { font-size: 12px; }
